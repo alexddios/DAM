@@ -17,6 +17,7 @@ export default function DemoAudio() {
   const grabadora = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const estadoGrabadora = useAudioRecorderState(grabadora);
   const [uriGrabacion, setUriGrabacion] = useState(null); // dónde está el audio
+  const [listaNotas,setListaNotas] = useState([]);
 
   // Demo 3b: el reproductor de esa grabación y su estado
   const reproductor = useAudioPlayer(uriGrabacion);
@@ -47,8 +48,10 @@ export default function DemoAudio() {
 
   async function detener() {
     try {
+      const duracion = estadoGrabadora.durationMillis;
       await grabadora.stop();          // 3. parar
       setUriGrabacion(grabadora.uri);  // 4. guardar dónde ha quedado
+      setListaNotas([...listaNotas,{uri: grabadora.uri,duracion: duracion}]);
     } catch (error) {
       Alert.alert('No se puede detener', error.message);
     }
@@ -79,6 +82,11 @@ export default function DemoAudio() {
           </Text>
         </View>
       )}
+      {listaNotas.map((nota) =>(
+          <Text key={nota.uri} style={styles.texto}>
+            Nota {(nota.duracion/1000).toFixed(1)} s
+          </Text>
+        ))}
     </View>
   );
 }
