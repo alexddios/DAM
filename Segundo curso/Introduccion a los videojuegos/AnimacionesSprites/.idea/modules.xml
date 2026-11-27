@@ -2,7 +2,8 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/AnimacionesSprites.iml" filepath="$PROJECT_DIR$/AnimacionesSprites.iml" />
+      <module fileurl="file://$PROJECT_DIR$/Animaciones/Animaciones.iml" filepath="$PROJECT_DIR$/Animaciones/Animaciones.iml" />
+      <module fileurl="file://$PROJECT_DIR$/Videojuego/Videojuego.iml" filepath="$PROJECT_DIR$/Videojuego/Videojuego.iml" />
     </modules>
   </component>
 </project>

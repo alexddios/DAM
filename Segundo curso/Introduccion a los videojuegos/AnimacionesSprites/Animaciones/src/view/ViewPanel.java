@@ -1,7 +1,6 @@
 package view;
 
 import java.awt.*;
-import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
@@ -14,22 +13,6 @@ public class ViewPanel extends Canvas {
     private volatile List<BufferedImage> images;
     private static final int COLUMNAS = 5;
     private static final int FILAS = 2;
-    private static final Font FUENTE = new Font(Font.SANS_SERIF, Font.BOLD, 40);   // fuente del objeto
-    // volatile: los escribe el hilo de la View y los lee el hilo que pinta
-    private volatile BufferedImage imagen;
-    private volatile int dinamicObjectX;
-    private volatile int dinamicObjectY;
-    private volatile double dinamicObjectAngulo;   // grados
-    private volatile int dinamicObjectSize;        // lado del cuadrado en el que se pinta, en píxeles
-
-    /** Recibe la imagen, la posición, el ángulo y el tamaño del objeto. No repinta: lo hace setImages justo después. */
-    public void setDinamicObject(BufferedImage imagen, int x, int y, double angulo, int size){
-        this.imagen = imagen;
-        this.dinamicObjectX = x;
-        this.dinamicObjectY = y;
-        this.dinamicObjectAngulo = angulo;
-        this.dinamicObjectSize = size;
-    }
 
     /** Recibe los frames actuales y pide un repintado. */
     public void setImages(List<BufferedImage> images){
@@ -66,24 +49,9 @@ public class ViewPanel extends Canvas {
             gb.drawImage(current.get(i), x, y, anchoCelda, altoCelda, null);
         }
 
-        // 5. El objeto, el último para que quede encima de las animaciones.
-        //    (x, y) es su esquina de arriba a la izquierda y se pinta escalado a size x size
-        gb.setColor(Color.WHITE);
-        gb.setFont(FUENTE);
-        if (imagen != null) {
-            Graphics2D g2 = (Graphics2D) gb;
-            AffineTransform original = g2.getTransform();          // guardar cómo estaba el pincel
-            int size = dinamicObjectSize;
-            // Girar el pincel alrededor del centro de lo que se pinta (en grados -> radianes)
-            g2.rotate(Math.toRadians(dinamicObjectAngulo),
-                    dinamicObjectX + size / 2.0, dinamicObjectY + size / 2.0);
-            g2.drawImage(imagen, dinamicObjectX, dinamicObjectY, size, size, null);
-            g2.setTransform(original);                              // dejarlo como estaba
-        }
-
         gb.dispose();   // soltar el pincel del buffer
 
-        // 6. Volcar a pantalla
+        // 5. Volcar a pantalla
         g.drawImage(buffer, 0, 0, null);
     }
 

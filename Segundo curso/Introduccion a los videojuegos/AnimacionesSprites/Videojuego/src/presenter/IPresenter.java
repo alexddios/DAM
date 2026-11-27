@@ -4,19 +4,16 @@ import java.util.List;
 
 /** Lo que la vista puede pedirle al Presenter. */
 public interface IPresenter {
-    /** Crea las animaciones, muestra la ventana y las pone en marcha. */
+    /** Crea la nave, muestra la ventana y la pone en marcha. */
     void start();
-
-    /** Hoja y frame actual de cada animación, en orden. La vista lo pide en cada repintado. */
-    List<AnimacionDTO> getAnimaciones();
 
     /** Id de la imagen y posición del objeto. La vista lo pide en cada repintado. */
     DinamicObjectDTO getDinamicObject();
 
-    /** Arranca (o reanuda) todas las animaciones y el objeto. */
+    /** Arranca (o reanuda) el movimiento. */
     void play();
 
-    /** Para todas las animaciones y el objeto. */
+    /** Para el movimiento. */
     void stop();
 
     /** Tecla ←: el objeto gira a la izquierda hasta que se llame a dejarGirar. La vista lo llama al pulsar la tecla. */
@@ -33,5 +30,8 @@ public interface IPresenter {
 
     /** Soltar ↑: apaga el motor; el objeto no frena, sigue con la velocidad que llevaba (inercia). */
     void apagarMotor();
+
+    /** Imagen y posición de cada nave que vuela sola. La vista lo pide en cada repintado. */
+    List<DinamicObjectDTO> getAnimaciones();
 }
 

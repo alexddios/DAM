@@ -2,7 +2,6 @@ package view;
 
 import assets.Catalogo;
 import assets.HojaInfo;
-import presenter.AnimacionDTO;
 import presenter.DinamicObjectDTO;
 import presenter.IPresenter;
 
@@ -21,8 +20,8 @@ import java.util.Map;
 /**
  * Vista: la ventana. Contiene el lienzo (ViewPanel) arriba y los botones (ControlPanel) abajo.
  * Es la única parte del programa que tiene imágenes: al crearse carga las hojas del Catalogo.
- * Tiene su propio hilo, que cada FRAME_MS pide al Presenter qué hoja y qué frame toca de cada
- * animación, saca esas imágenes de sus hojas y se las pasa al lienzo.
+ * Tiene su propio hilo, que cada FRAME_MS pide al Presenter qué naves hay y dónde están,
+ * saca la imagen de cada una y le pasa al lienzo la lista de Sprite.
  * También escucha los botones (ActionListener) y el teclado (KeyListener) y avisa al Presenter:
  * ← o A giran a la izquierda, → o D a la derecha y ↑ o W encienden el motor.
  */
@@ -33,7 +32,7 @@ public class View implements IView,Runnable,ActionListener, KeyListener {
 
     private IPresenter presenter;
     private final JFrame frame;
-    private final ViewPanel viewer;              // lienzo donde se pintan las animaciones
+    private final ViewPanel viewer;              // lienzo donde se pinta el juego
     private final ControlPanel controlPanel;     // botones Iniciar / Parar
 
     private Map<String, SpriteSheet> hojas;              // id → hoja ya cargada y recortada
@@ -63,7 +62,7 @@ public class View implements IView,Runnable,ActionListener, KeyListener {
         viewer.setPreferredSize(new Dimension(1000, 500));
         controlPanel = new ControlPanel();
 
-        frame = new JFrame("Animaciones Sprites");
+        frame = new JFrame("Videojuego");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         JPanel p = new JPanel(new GridBagLayout());
@@ -90,28 +89,31 @@ public class View implements IView,Runnable,ActionListener, KeyListener {
 
     /**
      * Hilo de la vista: sin parar, mientras la ventana esté abierta, convierte lo que dice el Presenter
-     * (hoja y frame de cada animación) en imágenes y se las pasa al lienzo para que repinte.
+     * (un DTO por nave) en una lista nueva de Sprite y se la pasa al lienzo para que repinte.
+     * La nave del jugador se añade la última para que quede encima de las demás.
      */
     @Override
     public void run() {
         while (true) {
-            List<BufferedImage> imagenes = new ArrayList<>();
-            for (AnimacionDTO dto : presenter.getAnimaciones()) {          // hoja y frame de cada animación
-                SpriteSheet hoja = hojas.get(dto.idHoja());                 // la hoja de esta animación
-                imagenes.add(hoja.getFrame(dto.frame()));                   // el frame que toca
+            List<Sprite> sprites = new ArrayList<>();
+            for (DinamicObjectDTO dto : presenter.getAnimaciones()){
+                sprites.add(crearSprite(dto));
             }
-
-            DinamicObjectDTO a = presenter.getDinamicObject();                      // el objeto, encima de todo
-            SpriteSheet hojaDinamicObject = hojas.get(a.idImagen());        // la hoja de la imagen del objeto
-            BufferedImage imagenDinamicObject = hojaDinamicObject.getFrame(0);   // una imagen suelta: solo tiene el frame 0
-            viewer.setDinamicObject(imagenDinamicObject, a.x(), a.y(), a.angle(), a.size());
-            viewer.setImages(imagenes);
+            sprites.add(crearSprite(presenter.getDinamicObject()));
+            viewer.setSprites(sprites);
             try {
                 Thread.sleep(FRAME_MS);
             } catch (InterruptedException e) {
                 return;
             }
         }
+    }
+
+    /** Busca la imagen del objeto y junta todo lo que hace falta para pintarlo. */
+    private Sprite crearSprite(DinamicObjectDTO dto) {
+        SpriteSheet hoja = hojas.get(dto.idImagen());
+        BufferedImage imagen = hoja.getFrame(0);
+        return new Sprite(imagen, dto.x(), dto.y(), dto.angle(), dto.size());
     }
 
     /** Guarda el presenter y conecta los botones y el teclado con esta vista como listener. */
@@ -137,7 +139,7 @@ public class View implements IView,Runnable,ActionListener, KeyListener {
         frame.pack();
         frame.setVisible(true);
         viewer.requestFocusInWindow();
-        Thread thread = new Thread(this,"sprites-view");
+        Thread thread = new Thread(this,"videojuego-view");
         thread.setDaemon(true);   // daemon: no impide que el programa termine al cerrar la ventana
         thread.start();
     }
