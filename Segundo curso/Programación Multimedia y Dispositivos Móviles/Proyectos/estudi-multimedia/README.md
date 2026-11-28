@@ -9,6 +9,25 @@ npm install
 npx expo start
 ```
 
+## Estructura del proyecto
+
+```
+src/
+├── app/                   # Pantallas (Expo Router: cada archivo es una ruta)
+│   ├── _layout.jsx        # Navegación Stack
+│   ├── index.jsx          # Inicio
+│   ├── imagenes.jsx       # Galería, cámara y procesado
+│   └── audio.jsx          # Notas de voz
+├── components/
+│   ├── FichaImagen.jsx    # Imagen con sus datos
+│   ├── Laboratorio.jsx    # Redimensionar, recortar y convertir
+│   └── DemoAudio.jsx      # Grabar y reproducir
+└── constants/
+    └── colores.js         # Colores comunes
+docs/
+└── UT3_practica_final.md  # Enunciado de la práctica
+```
+
 ## Microejercicio 2 · Laboratorio de formatos
 
 ### Conclusiones

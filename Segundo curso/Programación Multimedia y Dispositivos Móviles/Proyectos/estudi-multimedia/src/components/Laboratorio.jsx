@@ -1,18 +1,25 @@
 // useState sirve para guardar datos que, al cambiar, vuelven a pintar la pantalla
 import { useState } from 'react';
-import { Alert, Button, Image, StyleSheet, Text, View } from 'react-native';
+import { Alert, Button, Image, Platform, StyleSheet, Text, View } from 'react-native';
 // Librerías de los apuntes: una modifica imágenes y la otra lee archivos
 import { FlipType, ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { File } from 'expo-file-system';
+import { colores } from '../constants/colores';
 
 // Demo 2a: devuelve lo que ocupa un archivo en KB (null si no existe)
-function tamanoEnKB(uri) {
+async function tamanoEnKB(uri) {
+  // En la web no funciona File de expo-file-system: se lee la imagen con fetch
+  if (Platform.OS === 'web') {
+    const respuesta = await fetch(uri);
+    const datos = await respuesta.blob();
+    return Math.round(datos.size / 1024);
+  }
   const archivo = new File(uri);
   // condición ? valor si es verdad : valor si es mentira
   return archivo.exists ? Math.round(archivo.size / 1024) : null;
 }
 
-// "original" es la imagen que nos pasa App.js: { uri, width, height }
+// "original" es la imagen que nos pasa imagenes.jsx: { uri, width, height }
 export default function Laboratorio({ original }) {
   const [resultado, setResultado] = useState(null); // última imagen procesada
   const [tabla, setTabla] = useState([]);           // lista del microejercicio 2
@@ -31,7 +38,7 @@ export default function Laboratorio({ original }) {
       const imagen = await context.renderAsync();
       const guardada = await imagen.saveAsync({ format: formato, compress: 0.6 });
       // "...guardada" copia sus datos (uri, width, height) y añadimos dos más
-      setResultado({ ...guardada, kb: tamanoEnKB(guardada.uri), format: formato });
+      setResultado({ ...guardada, kb: await tamanoEnKB(guardada.uri), format: formato });
     } catch (error) {
       Alert.alert('No se ha podido procesar', error.message);
     }
@@ -53,7 +60,7 @@ export default function Laboratorio({ original }) {
       });
       const imagen = await context.renderAsync();
       const guardada = await imagen.saveAsync({ format: SaveFormat.PNG });
-      setResultado({ ...guardada, kb: tamanoEnKB(guardada.uri), format: SaveFormat.PNG });
+      setResultado({ ...guardada, kb: await tamanoEnKB(guardada.uri), format: SaveFormat.PNG });
     } catch (error) {
       Alert.alert('No se ha podido recortar', error.message);
     }
@@ -78,7 +85,7 @@ export default function Laboratorio({ original }) {
       }
       const imagen = await context.renderAsync();
       const guardada = await imagen.saveAsync({ format: SaveFormat.JPEG, compress: 0.9 });
-      setResultado({ ...guardada, kb: tamanoEnKB(guardada.uri), format: SaveFormat.JPEG });
+      setResultado({ ...guardada, kb: await tamanoEnKB(guardada.uri), format: SaveFormat.JPEG });
     } catch (error) {
       Alert.alert('No se ha podido girar', error.message);
     }
@@ -93,7 +100,7 @@ export default function Laboratorio({ original }) {
     const guardada = await imagen.saveAsync({ format: formato, compress: calidad });
     return {
       ...guardada,
-      kb: tamanoEnKB(guardada.uri),
+      kb: await tamanoEnKB(guardada.uri),
       format: formato,
       compress: calidad,
     };
@@ -173,11 +180,11 @@ const styles = StyleSheet.create({
   },
   texto: {
     textAlign: 'center',
-    color: '#555',
+    color: colores.textoSuave,
   },
   fila: {
     paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: '#ddd',
+    borderBottomColor: colores.borde,
   },
 });

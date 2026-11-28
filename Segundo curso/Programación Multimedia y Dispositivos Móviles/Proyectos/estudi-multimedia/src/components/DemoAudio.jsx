@@ -11,14 +11,17 @@ import {
   useAudioRecorder,
   useAudioRecorderState,
 } from 'expo-audio';
+import { colores } from '../constants/colores';
 
 export default function DemoAudio() {
   // Demo 3a: la grabadora y su estado (isRecording, durationMillis)
   const grabadora = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const estadoGrabadora = useAudioRecorderState(grabadora);
   const [uriGrabacion, setUriGrabacion] = useState(null); // dónde está el audio
-  const [listaNotas,setListaNotas] = useState([]);
-  const [uriNotaPuesta,setUriNotaPuesta] = useState(null)
+  // Microejercicio 3
+  const [listaNotas,setListaNotas] = useState([]);          // notas grabadas: { uri, duracion }
+  const [uriNotaPuesta,setUriNotaPuesta] = useState(null);  // nota cargada en el reproductor
+  const [sinPermiso,setSinPermiso] = useState(true);        // true hasta tener permiso
 
   // Demo 3b: el reproductor de esa grabación y su estado
   const reproductor = useAudioPlayer(uriGrabacion);
@@ -30,8 +33,10 @@ export default function DemoAudio() {
       const permiso = await requestRecordingPermissionsAsync();
       if (!permiso.granted) {
         Alert.alert('Sin micrófono no se puede grabar');
+        setSinPermiso(true);
         return;
       }
+      setSinPermiso(false);
       await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: true });
     }
     pedirPermiso();
@@ -49,10 +54,12 @@ export default function DemoAudio() {
 
   async function detener() {
     try {
+      // La duración se lee antes de parar, para no perder el contador
       const duracion = estadoGrabadora.durationMillis;
       await grabadora.stop();          // 3. parar
       setUriGrabacion(grabadora.uri);  // 4. guardar dónde ha quedado
-      setUriNotaPuesta(grabadora.uri);
+      setUriNotaPuesta(grabadora.uri); // la grabación nueva queda como nota puesta
+      // "...listaNotas" copia las notas anteriores y añade la nueva al final
       setListaNotas([...listaNotas,{uri: grabadora.uri,duracion: duracion}]);
     } catch (error) {
       Alert.alert('No se puede detener', error.message);
@@ -67,6 +74,8 @@ export default function DemoAudio() {
     }
     reproductor.play();
   }
+
+  // Microejercicio 3 · Reproducir o pausar una nota de la lista
   function reproducirNota(nota) {
     // Caso 1: es la nota puesta Y está sonando
     if (nota.uri === uriNotaPuesta && estado.playing) {
@@ -90,12 +99,19 @@ export default function DemoAudio() {
     <View style={styles.audio}>
       <Text style={styles.subtitulo}>Grabar y reproducir</Text>
 
-      <Button title="Grabar" onPress={iniciar} />
+      <Button title="Grabar" onPress={iniciar} disabled={sinPermiso}/>
       <Button title="Detener" onPress={detener} disabled={!estadoGrabadora.isRecording} />
+      {/* Contador: solo se ve mientras se graba */}
       {estadoGrabadora.isRecording && (
           <Text style={styles.texto}>Grabando... {(estadoGrabadora.durationMillis/1000).toFixed(1)} s</Text>
       )}
-
+      {/* Explica por qué el botón Grabar está desactivado */}
+      {sinPermiso && (
+          <Text style={styles.texto}>
+            No se puede grabar porque falta el permiso del micrófono. Actívalo en los
+            ajustes del móvil (permisos de la app) y vuelve a abrir la aplicación.
+          </Text>
+      )}
       {uriGrabacion && (
         <View style={styles.audio}>
           <Button title="Reproducir" onPress={reproducir} />
@@ -105,6 +121,7 @@ export default function DemoAudio() {
           </Text>
         </View>
       )}
+      {/* Lista de notas: cada una con su botón Reproducir / Pausa */}
       {listaNotas.map((nota) =>(
           <View key={nota.uri}>
             <Text style={styles.texto}>
@@ -129,6 +146,6 @@ const styles = StyleSheet.create({
   },
   texto: {
     textAlign: 'center',
-    color: '#555',
+    color: colores.textoSuave,
   },
 });

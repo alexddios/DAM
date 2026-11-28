@@ -1,14 +1,14 @@
 // useState sirve para guardar datos que, al cambiar, vuelven a pintar la pantalla
 import { useState } from 'react';
-import { StatusBar } from 'expo-status-bar';
-import { Alert, Button, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Button, ScrollView, StyleSheet, Text, View } from 'react-native';
 // Librería de los apuntes para usar la galería y la cámara
 import * as ImagePicker from 'expo-image-picker';
-import Laboratorio from './Laboratorio';
-import DemoAudio from './DemoAudio';
+import Laboratorio from '../components/Laboratorio';
+import FichaImagen from '../components/FichaImagen';
+import { colores } from '../constants/colores';
 
 // Demo 1a · Elegir de la galería (CA b)
-export default function App() {
+export default function Imagenes() {
   // [valor, función para cambiarlo] = useState(valor inicial)
   const [imagenes, setImagenes] = useState([]); // lista de imágenes elegidas
   const [mensaje, setMensaje] = useState('');   // aviso de permiso denegado
@@ -65,7 +65,6 @@ export default function App() {
   // Lo que se ve en pantalla. ScrollView permite desplazarse hacia abajo
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.titulo}>Estudio Multimedia</Text>
       <Button title="Elegir de la galería" onPress={elegirDeGaleria} />
       <Button title="Hacer una foto" onPress={hacerFoto} />
 
@@ -77,13 +76,7 @@ export default function App() {
           <View style={styles.fila}>
             {/* "map" recorre la lista y pinta una tarjeta por imagen */}
             {imagenes.map((imagen) => (
-                <View key={imagen.uri} style={styles.tarjeta}>
-                  <Image source={{ uri: imagen.uri }} style={styles.imagen} />
-                  {/* Megapíxeles = ancho × alto / 1 millón, con 1 decimal */}
-                  <Text style={styles.ficha}>
-                    {imagen.width} × {imagen.height} px · {((imagen.width * imagen.height) / 1000000).toFixed(1)} Mpx · {imagen.mimeType}
-                  </Text>
-                </View>
+                <FichaImagen key={imagen.uri} imagen={imagen} />
             ))}
           </View>
       ) : (
@@ -92,11 +85,6 @@ export default function App() {
 
       {/* Se procesa la primera imagen; la key reinicia el laboratorio si cambia */}
       {imagenes.length > 0 && <Laboratorio key={imagenes[0].uri} original={imagenes[0]} />}
-
-      {/* Demos 3a y 3b */}
-      <DemoAudio />
-
-      <StatusBar style="auto" />
     </ScrollView>
   );
 }
@@ -105,40 +93,19 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
-    backgroundColor: '#fff',
     alignItems: 'center',
-    justifyContent: 'center',
     padding: 16,
-    paddingVertical: 48,
     gap: 12,
   },
-  titulo: {
-    fontSize: 22,
-    fontWeight: 'bold',
-  },
-  imagen: {
-    width: '100%',
-    height: 120,
-    resizeMode: 'contain',
-  },
   fila: {
-    flexDirection: "row",
-    gap:12,
-    width: '100%'
-  },
-  tarjeta: {
-    flex:1
-  },
-  ficha: {
-    fontSize: 11,
-    textAlign: 'center',
-    color: '#555',
-    marginTop: 4,
+    flexDirection: 'row',
+    gap: 12,
+    width: '100%',
   },
   mensaje: {
-    color: '#b00020',
-    backgroundColor: '#fdecea',
-    borderColor: '#b00020',
+    color: colores.peligro,
+    backgroundColor: colores.peligroSuave,
+    borderColor: colores.peligro,
     borderWidth: 1,
     borderRadius: 8,
     paddingVertical: 8,
