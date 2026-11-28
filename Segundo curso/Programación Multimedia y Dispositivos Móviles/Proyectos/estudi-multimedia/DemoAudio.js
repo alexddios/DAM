@@ -92,6 +92,9 @@ export default function DemoAudio() {
 
       <Button title="Grabar" onPress={iniciar} />
       <Button title="Detener" onPress={detener} disabled={!estadoGrabadora.isRecording} />
+      {estadoGrabadora.isRecording && (
+          <Text style={styles.texto}>Grabando... {(estadoGrabadora.durationMillis/1000).toFixed(1)} s</Text>
+      )}
 
       {uriGrabacion && (
         <View style={styles.audio}>
