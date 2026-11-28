@@ -5,6 +5,17 @@ Práctica del Tema 2 de *Introducción a los videojuegos* (2º DAM).
 
 Cada animación tiene su propio hilo y avanza de frame a su ritmo; la vista repinta unas 60 veces por segundo en una rejilla de 5 × 2.
 
+## Dos programas en el mismo proyecto
+
+| Carpeta | Qué es | Cómo se ejecuta |
+|---|---|---|
+| `Animaciones` | La práctica de las 10 animaciones de sprites | Configuración **Animaciones** de IntelliJ |
+| `Videojuego` | El juego de la nave: giro, empuje e inercia. ← → ↑ o A D W | Configuración **Videojuego** de IntelliJ |
+
+Cada carpeta es un módulo con su `src` y su `res`. Las imágenes se cargan con rutas relativas (`res/...`), así que cada programa se ejecuta **desde su carpeta**; las configuraciones ya lo hacen.
+
+Lo que sigue describe la práctica `Animaciones`.
+
 ## Requisitos
 
 - **JDK 26** (el proyecto está configurado con `openjdk-26`).
@@ -18,9 +29,9 @@ Cada animación tiene su propio hilo y avanza de frame a su ritmo; la vista repi
    ```
 2. En IntelliJ: **File → Open** y elige la carpeta `AnimacionesSprites`.
 3. Si pide un SDK, selecciona tu JDK 26 en **File → Project Structure → Project → SDK**.
-4. Ejecuta `src/Main.java`.
+4. Elige la configuración **Animaciones** o **Videojuego** y ejecútala.
 
-Las imágenes se cargan con rutas relativas (`res/...`), así que el programa debe ejecutarse **desde la carpeta del proyecto**. Es lo que hace IntelliJ por defecto.
+Las imágenes se cargan con rutas relativas (`res/...`), así que cada programa debe ejecutarse **desde su carpeta** (`Animaciones` o `Videojuego`).
 
 ## Estructura
 

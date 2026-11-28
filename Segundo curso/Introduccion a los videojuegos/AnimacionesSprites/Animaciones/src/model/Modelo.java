@@ -4,7 +4,9 @@ import assets.Catalogo;
 import assets.HojaInfo;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Modelo: guarda las animaciones y su estado (qué hoja usan, en qué frame van, a qué velocidad).
@@ -13,7 +15,6 @@ import java.util.List;
 public class Modelo implements IModel{
     private final Catalogo catalogo;                 // datos de las hojas; se recibe desde fuera (inyección)
     private List<SpriteAnimation> animaciones;       // animaciones en orden de creación
-    private DinamicObject dinamicObject;                     // el objeto que se mueve por encima de las animaciones
 
     /** @param catalogo catálogo de hojas ya rellenado; lo crea Main y se lo pasa al modelo */
     public Modelo(Catalogo catalogo){
@@ -34,17 +35,6 @@ public class Modelo implements IModel{
         }
         SpriteAnimation animation = new SpriteAnimation(id, info.pasos(), ms);
         animaciones.add(animation);
-    }
-
-    /** Crea el objeto arriba a la izquierda (0, 0), con su velocidad, su ángulo (grados) y su tamaño (píxeles). Empieza sin empuje y sin girar. */
-    @Override
-    public void crearDinamicObject(double vx, double vy, double angle, int size){
-        dinamicObject = new DinamicObject("Nave", 0, 0, vx, vy, angle, size);
-    }
-
-    @Override
-    public DinamicObject getDinamicObject(){
-        return dinamicObject;
     }
 
     /**

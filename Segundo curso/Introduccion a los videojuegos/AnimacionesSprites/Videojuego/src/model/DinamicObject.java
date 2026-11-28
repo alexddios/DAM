@@ -28,6 +28,9 @@ public class DinamicObject implements Runnable {
     // Es el empuje del motor en píxeles por segundo al cuadrado (0 = motor apagado). Va aparte de "datos" por lo mismo que giro.
     private volatile double empuje;
 
+    private final int anchoMundo;
+    private final int altoMundo;
+
     /**
      * @param x,y   posición inicial en píxeles
      * @param vx,vy velocidad inicial en píxeles por segundo
@@ -35,10 +38,12 @@ public class DinamicObject implements Runnable {
      * @param size  lado del cuadrado que ocupa el objeto, en píxeles
      * El motor empieza apagado y no gira: lo cambian empujar() y girar().
      */
-    public DinamicObject(String idImagen, double x, double y, double vx, double vy, double angle, int size) {
+    public DinamicObject(String idImagen, double x, double y, double vx, double vy, double angle, int size, int anchoMundo, int altoMundo) {
         this.size = size;
         this.idImagen = idImagen;
         this.datos = new DatosDinamicObject(System.nanoTime(), x, y, vx, vy, 0, 0, angle);   // accX y accY empiezan en 0: se calculan en cada paso
+        this.anchoMundo = anchoMundo;
+        this.altoMundo = altoMundo;
         this.running = false;
     }
 
@@ -90,6 +95,19 @@ public class DinamicObject implements Runnable {
 
         double nuevaX = d.posX() + (d.speedX() + nuevaVx) * 0.5 * dt;   // velocidad media
         double nuevaY = d.posY() + (d.speedY() + nuevaVy) * 0.5 * dt;
+
+        if (nuevaX > anchoMundo){
+            nuevaX =0;
+        }
+        if (nuevaX<0){
+            nuevaX = anchoMundo;
+        }
+        if (nuevaY>altoMundo){
+            nuevaY=0;
+        }
+        if (nuevaY<0){
+            nuevaY = altoMundo;
+        }
 
         // Giro: se lee "giro" una sola vez (otro hilo puede cambiarlo en cualquier momento)
         double nuevaVelAng = giro;                            // velocidad angular de este paso, en grados por segundo
