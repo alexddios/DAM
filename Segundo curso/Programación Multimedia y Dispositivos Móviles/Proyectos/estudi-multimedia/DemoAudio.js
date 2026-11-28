@@ -18,6 +18,7 @@ export default function DemoAudio() {
   const estadoGrabadora = useAudioRecorderState(grabadora);
   const [uriGrabacion, setUriGrabacion] = useState(null); // dónde está el audio
   const [listaNotas,setListaNotas] = useState([]);
+  const [uriNotaPuesta,setUriNotaPuesta] = useState(null)
 
   // Demo 3b: el reproductor de esa grabación y su estado
   const reproductor = useAudioPlayer(uriGrabacion);
@@ -51,6 +52,7 @@ export default function DemoAudio() {
       const duracion = estadoGrabadora.durationMillis;
       await grabadora.stop();          // 3. parar
       setUriGrabacion(grabadora.uri);  // 4. guardar dónde ha quedado
+      setUriNotaPuesta(grabadora.uri);
       setListaNotas([...listaNotas,{uri: grabadora.uri,duracion: duracion}]);
     } catch (error) {
       Alert.alert('No se puede detener', error.message);
@@ -64,6 +66,24 @@ export default function DemoAudio() {
       reproductor.seekTo(0);
     }
     reproductor.play();
+  }
+  function reproducirNota(nota) {
+    // Caso 1: es la nota puesta Y está sonando
+    if (nota.uri === uriNotaPuesta && estado.playing) {
+      reproductor.pause();
+      return;
+    }
+
+    // Caso 2: es la nota puesta (si llegas aquí, está parada)
+    if (nota.uri === uriNotaPuesta) {
+      reproducir();
+      return;
+    }
+
+    // Caso 3: es otra nota
+    reproductor.replace(nota.uri);
+    reproducir();
+    setUriNotaPuesta(nota.uri);
   }
 
   return (
@@ -83,9 +103,12 @@ export default function DemoAudio() {
         </View>
       )}
       {listaNotas.map((nota) =>(
-          <Text key={nota.uri} style={styles.texto}>
-            Nota {(nota.duracion/1000).toFixed(1)} s
-          </Text>
+          <View key={nota.uri}>
+            <Text style={styles.texto}>
+              Nota {(nota.duracion/1000).toFixed(1)} s
+            </Text>
+            <Button title= {nota.uri === uriNotaPuesta && estado.playing ? 'Pausa': 'Reproducir'} onPress={() => reproducirNota(nota)}></Button>
+          </View>
         ))}
     </View>
   );
