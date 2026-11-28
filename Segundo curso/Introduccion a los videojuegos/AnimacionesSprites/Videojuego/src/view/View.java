@@ -45,8 +45,14 @@ public class View implements IView,Runnable,ActionListener, KeyListener {
     private boolean izquierdaPulsada;
     private boolean derechaPulsada;
 
-    /** @param catalogo catálogo de hojas ya rellenado; lo crea Main y se lo pasa a la vista */
-    public View(Catalogo catalogo) {
+    private final int anchoMundo;
+    private final int altoMundo;
+
+    /**
+     * @param catalogo             catálogo de hojas ya rellenado; lo crea Main y se lo pasa a la vista
+     * @param anchoMundo,altoMundo tamaño del lienzo en píxeles; el mismo que recibe el modelo
+     */
+    public View(Catalogo catalogo,int anchoMundo,int altoMundo) {
         // 1. Cargar todas las hojas del catálogo (una SpriteSheet por id), una sola vez al arrancar
         this.hojas = new HashMap<>();
 
@@ -58,8 +64,10 @@ public class View implements IView,Runnable,ActionListener, KeyListener {
 
         // 2. Montar la ventana
 
+        this.anchoMundo = anchoMundo;
+        this.altoMundo = altoMundo;
         viewer = new ViewPanel();
-        viewer.setPreferredSize(new Dimension(1000, 500));
+        viewer.setPreferredSize(new Dimension(anchoMundo, altoMundo));
         controlPanel = new ControlPanel();
 
         frame = new JFrame("Videojuego");
@@ -137,6 +145,7 @@ public class View implements IView,Runnable,ActionListener, KeyListener {
     @Override
     public void start() {
         frame.pack();
+        frame.setExtendedState(JFrame.MAXIMIZED_BOTH);   // la ventana se abre maximizada
         frame.setVisible(true);
         viewer.requestFocusInWindow();
         Thread thread = new Thread(this,"videojuego-view");
