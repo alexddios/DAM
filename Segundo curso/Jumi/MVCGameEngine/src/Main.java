@@ -14,8 +14,8 @@ public class Main {
 
 		// region Graphics configuration
 		System.setProperty("sun.java2d.uiScale", "1.0");
-		System.setProperty("sun.java2d.opengl", "true");
-		System.setProperty("sun.java2d.d3d", "false"); // OpenGL
+		System.setProperty("sun.java2d.opengl", "false"); // En Linux deja la ventana sin pintar
+		System.setProperty("sun.java2d.d3d", "false");
 		// endregion
 		
 		// region Dimensions and limits
@@ -27,7 +27,7 @@ public class Main {
 		// => *** Keep viewDimension smaller than actual screen size ***
 		// => *** or... no set viewDimension                         ***
 		// => **********************************************************
-		DoubleVector viewDimension = new DoubleVector(2400, 1500);
+		DoubleVector viewDimension = new DoubleVector(1600, 900);
 		DoubleVector worldDimension = new DoubleVector(40000, 40000);
 		// endregion
 
