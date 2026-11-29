@@ -8,6 +8,7 @@ export default function Inicio() {
       {/* router.push abre la pantalla con ese nombre de archivo */}
       <Button title="Imágenes" onPress={() => router.push('/imagenes')} />
       <Button title="Audio" onPress={() => router.push('/audio')} />
+      <Button title="Vídeo" onPress={() => router.push('/video')} />
     </View>
   );
 }

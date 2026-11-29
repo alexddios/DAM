@@ -1,0 +1,90 @@
+import { useState } from 'react';
+import { Alert, Button, StyleSheet, Text, View } from 'react-native';
+// Librería de los apuntes para reproducir vídeo
+import { useVideoPlayer, VideoView } from 'expo-video';
+// Sirven para escuchar los eventos del reproductor
+import { useEvent, useEventListener } from 'expo';
+import { colores } from '../constants/colores';
+
+// Las tres fuentes que pide la práctica (F4)
+const VIDEO_LOCAL = require('../../assets/video.mp4'); // archivo de la app
+const VIDEO_REMOTO = 'https://media.w3.org/2010/05/sintel/trailer.mp4';
+const VIDEO_HLS = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'; // streaming
+
+export default function DemoVideo() {
+  const [tiempo, setTiempo] = useState(0);   // segundo actual
+  const [finales, setFinales] = useState(0); // veces que ha llegado al final
+
+  // Demo 4: crear el reproductor
+  const player = useVideoPlayer(VIDEO_LOCAL, (p) => {
+    p.timeUpdateEventInterval = 0.5; // avisa del tiempo cada medio segundo
+  });
+
+  // useEvent guarda el último dato de un evento y repinta la pantalla
+  const { isPlaying } = useEvent(player, 'playingChange', { isPlaying: player.playing });
+  const { status, error } = useEvent(player, 'statusChange', { status: player.status });
+
+  // useEventListener ejecuta una función cada vez que ocurre el evento
+  useEventListener(player, 'timeUpdate', (e) => setTiempo(e.currentTime));
+  useEventListener(player, 'playToEnd', () => setFinales((n) => n + 1));
+
+  // Cambiar de vídeo sin crear otro reproductor
+  async function cambiarFuente(fuente) {
+    try {
+      await player.replaceAsync(fuente);
+      setTiempo(0);
+    } catch (e) {
+      Alert.alert('No se puede cargar el vídeo', e.message);
+    }
+  }
+
+  return (
+    <View style={styles.video}>
+      <VideoView player={player} nativeControls={false} contentFit="contain" style={styles.pantalla} />
+
+      {/* Los tres botones en una fila para ahorrar espacio */}
+      <View style={styles.fila}>
+        <Button title="Local" onPress={() => cambiarFuente(VIDEO_LOCAL)} />
+        <Button title="Remoto" onPress={() => cambiarFuente(VIDEO_REMOTO)} />
+        <Button title="HLS" onPress={() => cambiarFuente(VIDEO_HLS)} />
+      </View>
+
+      {/* status puede ser: idle, loading, readyToPlay o error */}
+      <Text style={styles.texto}>
+        Estado: {status} · {isPlaying ? 'Reproduciendo' : 'Parado'}
+      </Text>
+      <Text style={styles.texto}>
+        Tiempo: {tiempo.toFixed(1)} s · Veces terminado: {finales}
+      </Text>
+
+      {/* "error?.message" lee el mensaje solo si hay un error */}
+      {status === 'error' && <Text style={styles.error}>Error: {error?.message}</Text>}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  video: {
+    width: '100%',
+    maxWidth: 400,       // en la web o en tablet no crece más
+    alignSelf: 'center', // centrado
+    gap: 12,
+  },
+  pantalla: {
+    width: '100%',
+    aspectRatio: 16 / 9,
+  },
+  fila: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  texto: {
+    textAlign: 'center',
+    color: colores.textoSuave,
+  },
+  error: {
+    textAlign: 'center',
+    color: colores.peligro,
+  },
+});
