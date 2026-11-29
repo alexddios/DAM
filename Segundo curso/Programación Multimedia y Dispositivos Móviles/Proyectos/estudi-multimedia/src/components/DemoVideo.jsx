@@ -37,6 +37,13 @@ export default function DemoVideo() {
       Alert.alert('No se puede cargar el vídeo', e.message);
     }
   }
+  function reproducirOPausar(){
+    if(isPlaying){
+      player.pause();
+    }else {
+      player.play();
+    }
+  }
 
   return (
     <View style={styles.video}>
