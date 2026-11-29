@@ -49,6 +49,8 @@ export default function DemoVideo() {
     <View style={styles.video}>
       <VideoView player={player} nativeControls={false} contentFit="contain" style={styles.pantalla} />
 
+      <Button title={isPlaying ? 'Pausa':'Reproducir'} onPress={reproducirOPausar}></Button>
+
       {/* Los tres botones en una fila para ahorrar espacio */}
       <View style={styles.fila}>
         <Button title="Local" onPress={() => cambiarFuente(VIDEO_LOCAL)} />
