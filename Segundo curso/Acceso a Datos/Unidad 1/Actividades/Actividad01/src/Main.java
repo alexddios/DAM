@@ -64,7 +64,7 @@ void main() {
     } while (numero != 0);
 }
 public static List<Pelicula> leerPeliculas(String nombreFichero) {
-    FI fi = new FI(".\\datos\\".concat(nombreFichero));
+    FI fi = new FI("datos"+File.separator.concat(nombreFichero));
     fi.obrir();
     List<Pelicula> peliculas = new ArrayList<>();
     fi.llegirLinia();

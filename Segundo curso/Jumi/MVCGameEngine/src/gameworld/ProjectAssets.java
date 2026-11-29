@@ -27,27 +27,27 @@ public final class ProjectAssets {
         this.catalog.register("back_02", "bg-02-space-seamless.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
         this.catalog.register("back_03", "bg-03-space-seamless.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
         this.catalog.register("back_04", "bg-04-space-seamless.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
-        this.catalog.register("back_05", "bg-05-space.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
+        this.catalog.register("back_05", "bg-05-space.JPG", AssetType.BACKGROUND, AssetIntensity.LOW);
         this.catalog.register("back_06", "bg-06-space.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
         this.catalog.register("back_07", "bg-07-space.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
         this.catalog.register("back_08", "bg-08-space.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
         this.catalog.register("back_09", "bg-09-space.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
         this.catalog.register("back_10", "bg-10-space-seamless.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
         this.catalog.register("back_11", "bg-11-space-seamless.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
-        this.catalog.register("back_12", "bg-12-space-seamless.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
+        this.catalog.register("back_12", "bg-12-space-seamless.JPG", AssetType.BACKGROUND, AssetIntensity.LOW);
         this.catalog.register("back_13", "bg-13-space-seamless.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
         this.catalog.register("back_14", "bg-14-space.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
-        this.catalog.register("back_15", "bg-15-space.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
-        this.catalog.register("back_16", "bg-16-space.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
-        this.catalog.register("back_17", "bg-17-space.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
+        this.catalog.register("back_15", "bg-15-space.JPG", AssetType.BACKGROUND, AssetIntensity.LOW);
+        this.catalog.register("back_16", "bg-16-space.JPG", AssetType.BACKGROUND, AssetIntensity.LOW);
+        this.catalog.register("back_17", "bg-17-space.JPG", AssetType.BACKGROUND, AssetIntensity.LOW);
         this.catalog.register("back_18", "bg-18-space-seamless.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
         this.catalog.register("back_19", "bg-19-space-seamless.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
-        this.catalog.register("back_20", "bg-20-space-seamless.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
-        this.catalog.register("back_21", "bg-21-space-seamless.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
-        this.catalog.register("back_22", "bg-22-space-seamless.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
-        this.catalog.register("back_23", "bg-23-space-seamless.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
-        this.catalog.register("back_24", "bg-24-space-seamless.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
-        this.catalog.register("back_25", "bg-25-space-seamless.jpg", AssetType.BACKGROUND, AssetIntensity.LOW);
+        this.catalog.register("back_20", "bg-20-space-seamless.JPG", AssetType.BACKGROUND, AssetIntensity.LOW);
+        this.catalog.register("back_21", "bg-21-space-seamless.JPG", AssetType.BACKGROUND, AssetIntensity.LOW);
+        this.catalog.register("back_22", "bg-22-space-seamless.JPG", AssetType.BACKGROUND, AssetIntensity.LOW);
+        this.catalog.register("back_23", "bg-23-space-seamless.JPG", AssetType.BACKGROUND, AssetIntensity.LOW);
+        this.catalog.register("back_24", "bg-24-space-seamless.JPG", AssetType.BACKGROUND, AssetIntensity.LOW);
+        this.catalog.register("back_25", "bg-25-space-seamless.JPG", AssetType.BACKGROUND, AssetIntensity.LOW);
         // endregion
 
         // region black holes (black-hole-***)

@@ -8,3 +8,12 @@ _Obs-DAM/.obsidian/
 *.rar
 *.ova
 *.vdi
+
+# Configuracion personal del editor
+**/.idea/workspace.xml
+**/.idea/discord.xml
+**/.idea/caches/
+**/.idea/deviceManager.xml
+
+# El video local de Estudi Multimedia si se versiona
+!Segundo curso/Programación Multimedia y Dispositivos Móviles/Proyectos/estudi-multimedia/assets/video.mp4

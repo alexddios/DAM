@@ -9,6 +9,35 @@ npm install
 npx expo start
 ```
 
+## Estructura del proyecto
+
+```
+src/
+├── app/                   # Pantallas (Expo Router: cada archivo es una ruta)
+│   ├── _layout.jsx        # Navegación Stack
+│   ├── index.jsx          # Inicio
+│   ├── imagenes.jsx       # Galería, cámara y procesado
+│   ├── audio.jsx          # Notas de voz
+│   └── video.jsx          # Reproductor de vídeo
+├── components/
+│   ├── FichaImagen.jsx    # Imagen con sus datos
+│   ├── Laboratorio.jsx    # Redimensionar, recortar y convertir
+│   ├── DemoAudio.jsx      # Grabar y reproducir
+│   └── DemoVideo.jsx      # Vídeo local, remoto y HLS
+└── constants/
+    └── colores.js         # Colores comunes
+docs/
+└── UT3_practica_final.md  # Enunciado de la práctica
+```
+
+## Recursos y fuentes
+
+| Recurso | Origen |
+|---|---|
+| `assets/video.mp4` | Generado con ffmpeg (patrón de prueba y un tono) |
+| Vídeo remoto | `media.w3.org`, tráiler de *Sintel* (Blender Foundation, CC BY 3.0) |
+| Vídeo HLS | Emisión de prueba de `test-streams.mux.dev` |
+
 ## Microejercicio 2 · Laboratorio de formatos
 
 ### Conclusiones
