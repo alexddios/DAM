@@ -1,9 +1,10 @@
 package com.alex.modelo;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Catalogo {
+public class Catalogo implements Serializable {
     private List<Pelicula> peliculas;
 
     public Catalogo(List <Pelicula> peliculas) {

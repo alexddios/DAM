@@ -1,6 +1,8 @@
 package com.alex.modelo;
 
-public class Pelicula {
+import java.io.Serializable;
+
+public class Pelicula implements Serializable {
     private int id;
     private String titulo;
     private String director;
