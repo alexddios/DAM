@@ -6,8 +6,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
 
+// Panel con los botones, los sliders de los parámetros y el botón Aplicar
 public class ControlPanel extends JPanel {
-    private int fila;
+    private int fila; // siguiente fila libre del GridBagLayout
     private final JButton iniciar;
     private final JButton pausar;
     private final JButton parar;
@@ -28,10 +29,12 @@ public class ControlPanel extends JPanel {
 
         addBotones();
 
+        // Sliders: (mínimo, máximo, valor inicial)
         chispas = new JSlider(Config.CHISPAS_MIN,Config.CHISPAS_MAX,40);
         puntosFrios = new JSlider(Config.PUNTO_FRIO_MIN,Config.PUNTO_FRIO_MAX,30);
         enfriamiento = new JSlider(Config.ENFRIAMIENTO_MIN,Config.ENFRIAMIENTO_MAX,1);
 
+        // Marcas y números debajo de cada slider
         chispas.setMajorTickSpacing(10);
         puntosFrios.setMajorTickSpacing(10);
         enfriamiento.setMajorTickSpacing(2);
@@ -44,6 +47,7 @@ public class ControlPanel extends JPanel {
         puntosFrios.setPaintLabels(true);
         enfriamiento.setPaintLabels(true);
 
+        // Una fila por parámetro: etiqueta | slider
         addFila("Chispas (%)",chispas);
         addFila("Puntos fríos",puntosFrios);
         addFila("Enfriamiento",enfriamiento);
@@ -53,10 +57,11 @@ public class ControlPanel extends JPanel {
         GridBagConstraints gb = new GridBagConstraints();
         gb.gridx = 0;
         gb.gridy = fila;
-        gb.gridwidth = 2;
+        gb.gridwidth = 2; // ocupa las dos columnas
         add(aplicar,gb);
         fila++;
     }
+    // Mete los tres botones en un subpanel para que queden en una sola fila
     private void addBotones() {
         JPanel panelBotones = new JPanel(new GridBagLayout());
         GridBagConstraints cb = new GridBagConstraints();
@@ -78,6 +83,7 @@ public class ControlPanel extends JPanel {
         add(panelBotones, c);
         fila++;
     }
+    // Añade una fila con la etiqueta en la columna 0 y el componente en la 1
     private void addFila(String texto, JComponent componente) {
         GridBagConstraints c = new GridBagConstraints();
         c.gridy = fila;
@@ -94,6 +100,7 @@ public class ControlPanel extends JPanel {
         fila++;
     }
 
+    // El panel no decide qué hace cada botón: recibe el listener (la View)
     public void setActionListener(ActionListener listener) {
         // 1. Etiquetar cada botón con su comando, para que el listener sepa cuál se pulsó
         iniciar.setActionCommand(View.INICIAR);
@@ -107,6 +114,7 @@ public class ControlPanel extends JPanel {
         parar.addActionListener(listener);
         aplicar.addActionListener(listener);
     }
+    // Valores que marcan ahora los sliders
     public Config getConfig(){
         return new Config(chispas.getValue(),puntosFrios.getValue(),enfriamiento.getValue());
     }

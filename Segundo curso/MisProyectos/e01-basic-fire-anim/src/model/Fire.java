@@ -4,31 +4,35 @@ import config.Config;
 
 import java.util.Random;
 
+// La simulación: una matriz de temperaturas que en cada paso
+// enciende la base y hace subir el calor.
 public class Fire {
-    private  int sparksPercentage = 40;
-    private  int coolPointsPercentage = 30;
-    private  int cooling = 1;
+    private  int sparksPercentage = 40; // % de celdas de la base que se encienden
+    private  int coolPointsPercentage = 30; // % de celdas de la base que se apagan
+    private  int cooling = 1; // enfriamiento máximo por paso: controla la altura de la llama
 
     private final int width;
     private final int height;
-    private final int [][] temperatures;
+    private final int [][] temperatures; // [y][x], de 0 (frío) a 255 (máximo calor)
 
     private final Random random = new Random();
 
     public Fire(int width, int height) {
         this.width = width;
         this.height = height;
-        temperatures = new int[height][width];
+        temperatures = new int[height][width]; // Java la llena de ceros: empieza apagado
     }
 
+    // Chispas: pone a 255 algunas celdas de la fila de abajo (la base)
     public void sparksGeneration(){
         int base = height -1;
         for (int x = 0; x < width; x++) {
-            if (random.nextInt(100)<sparksPercentage){
+            if (random.nextInt(100)<sparksPercentage){ // número de 0 a 99: se cumple ese % de las veces
                 temperatures[base][x] = 255;
             }
         }
     }
+    // Puntos fríos: apaga algunas celdas de la base para que la llama no sea un bloque
     public void coolPointsGeneration(){
         int base = height -1;
         for (int x = 0; x < width; x++) {
@@ -37,6 +41,9 @@ public class Fire {
             }
         }
     }
+    // Un paso de la subida del calor. La base no se calcula (llega hasta height-2).
+    // Se recorre de arriba abajo, así que la fila y+1 todavía tiene los valores
+    // del paso anterior: el calor sube una fila por paso.
     public void updateFlames(){
         // Cada celda toma la media de las 3 de debajo (y+1) y de sí misma: el fuego sube
         for (int y = 0; y < height - 1; y++){
@@ -51,6 +58,7 @@ public class Fire {
             }
         }
     }
+    // Pone todo el fuego a 0: se usa al parar
     public void restartTemperatures(){
         for (int i = 0; i < temperatures.length; i++) {
             for (int j = 0; j < temperatures[0].length; j++) {
@@ -59,6 +67,7 @@ public class Fire {
         }
     }
 
+    // Devuelve la matriz original, no una copia (la copia la hace Model)
     public int[][] getTemperatures() {
         return temperatures;
     }
@@ -70,6 +79,7 @@ public class Fire {
     public int getHeight() {
         return height;
     }
+    // Aplica los nuevos parámetros; ya vienen validados por el Presenter
     public void setAtributos(Config config){
         this.sparksPercentage = config.chispas();
         this.coolPointsPercentage = config.puntosFrios();

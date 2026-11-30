@@ -6,8 +6,9 @@ import config.Estado;
 import javax.swing.*;
 import java.awt.*;
 
+// Panel informativo: muestra el estado de la animación y los parámetros en uso
 public class DataPanel extends JPanel {
-    private int fila;
+    private int fila; // siguiente fila libre del GridBagLayout
     private final JLabel estadoLabel;
     private final JLabel pasosLabel;
     private final JLabel fpsLabel;
@@ -20,6 +21,7 @@ public class DataPanel extends JPanel {
         setLayout(new GridBagLayout());
         this.fila = 0;
 
+        // Las etiquetas empiezan vacías; se rellenan en actualizar()
         estadoLabel = new JLabel();
         pasosLabel = new JLabel();
         fpsLabel = new JLabel();
@@ -34,6 +36,7 @@ public class DataPanel extends JPanel {
         addFila("Enfriamiento: ", enfriamientoLabel);
 
     }
+    // Añade una fila con el nombre del dato en la columna 0 y su valor en la 1
     private void addFila(String texto, JComponent componente) {
         GridBagConstraints c = new GridBagConstraints();
         c.gridy = fila;
@@ -49,6 +52,7 @@ public class DataPanel extends JPanel {
 
         fila++;
     }
+    // Refresca los textos. Modifica Swing, así que debe llamarse desde el EDT
     public void actualizar(Estado estado, int pasos, int fps, Config config){
         estadoLabel.setText(estado.toString());
         pasosLabel.setText(String.valueOf(pasos));

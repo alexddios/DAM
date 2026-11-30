@@ -5,6 +5,8 @@ import config.Estado;
 import model.IModel;
 import view.IView;
 
+// Intermediario: es la única pieza que conoce al modelo y a la vista,
+// y depende de sus interfaces, no de las clases concretas.
 public class Presenter implements IPresenter{
     private final IModel model;
     private final IView view;
@@ -14,6 +16,7 @@ public class Presenter implements IPresenter{
         this.view = view;
     }
 
+    // El orden importa: la vista necesita al presenter antes de arrancar
     @Override
     public void start(){
         view.setPresenter(this);
@@ -26,6 +29,7 @@ public class Presenter implements IPresenter{
         model.iniciar();
     }
 
+    // Si está parado no tiene sentido pausar: se ignora
     @Override
     public void pausar() {
         if(model.getEstado() == Estado.PARADO){
@@ -44,6 +48,7 @@ public class Presenter implements IPresenter{
         return model.getTemperatures();
     }
 
+    // Valida antes de tocar el modelo; si hay error lo muestra la vista
     @Override
     public void aplicarConfig(Config config) {
         String error = validar(config);
@@ -69,6 +74,7 @@ public class Presenter implements IPresenter{
         return model.getConfig();
     }
 
+    // Devuelve el mensaje del primer error encontrado, o null si todo es correcto
     private String validar(Config c){
         if (c.chispas() < Config.CHISPAS_MIN || c.chispas()> Config.CHISPAS_MAX){
             return String.format("Las chispas no pueden ser menor a %d o mayor a %d",

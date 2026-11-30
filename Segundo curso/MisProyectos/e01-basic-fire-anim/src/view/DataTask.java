@@ -3,6 +3,9 @@ package view;
 import config.Config;
 import config.Estado;
 
+// Tarea que actualiza el DataPanel. Se pasa a SwingUtilities.invokeLater
+// para que se ejecute en el EDT (el hilo de Swing). Guarda los datos del momento
+// en que se creó.
 public class DataTask implements Runnable{
     private final DataPanel dataPanel;
     private final Estado estado;
