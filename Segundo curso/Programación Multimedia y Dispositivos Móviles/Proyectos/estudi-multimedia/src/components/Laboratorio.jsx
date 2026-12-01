@@ -35,11 +35,17 @@ export default function Laboratorio({ original }) {
       return;                 // todavía no hay nada que mostrar
     }
     aparicion.setValue(0);  // volver al principio
-    Animated.timing(aparicion, {
+    const fundido = Animated.timing(aparicion, {
       toValue: 1,
       duration: 300,
       useNativeDriver: true,
-    }).start(()=> console.log("Imagen procesada: aparición finalizada"));
+    });
+    // finished es true si llega al final y false si alguien la para
+    fundido.start(({ finished }) =>
+      console.log(finished ? 'Imagen procesada: aparición finalizada' : 'Imagen procesada: aparición interrumpida')
+    );
+    // Limpieza: si llega otra imagen o se cierra la pantalla, se para la animación
+    return () => fundido.stop();
   }, [aparicion, resultado]);
 
   // Demo 2a · Redimensionar y convertir (CA c, d)
