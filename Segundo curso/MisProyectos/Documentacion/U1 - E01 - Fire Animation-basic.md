@@ -2,7 +2,7 @@
 
 Programa que simula y dibuja en tiempo real un efecto de **fuego procedural** (el clásico "fire effect" de la demoscene) con una matriz de 320 × 200 celdas. Está estructurado siguiendo el patrón **Modelo–Vista–Presentador (MVP)** y usa **dos hilos** propios: uno que calcula el fuego y otro que lo pinta.
 
-La ventana tiene el fuego a la derecha y, a la izquierda, un **panel de control** para iniciar, pausar, parar y cambiar los parámetros del fuego, y un **panel de datos** con el estado, los pasos, los FPS y los valores actuales. La interfaz usa un **tema oscuro** con botones y deslizadores dibujados a medida.
+La ventana tiene el fuego a la derecha y, a la izquierda, un **panel de control** para iniciar, pausar, parar y cambiar los parámetros del fuego, y un **panel de datos** con el estado, los pasos, los FPS y los valores actuales. La interfaz usa un **tema oscuro** con botones, deslizadores y selector dibujados a medida, y permite elegir entre tres **paletas** (clásica, azul y verde) que cambian el color del fuego y de la interfaz.
 
 ---
 
@@ -32,7 +32,7 @@ La ventana tiene el fuego a la derecha y, a la izquierda, un **panel de control*
 Desde IntelliJ IDEA basta con ejecutar `Main.java`. Desde la terminal:
 
 ```bash
-javac -encoding UTF-8 -d out src/Main.java src/config/*.java src/model/*.java src/view/*.java src/presenter/*.java
+javac -encoding UTF-8 -d out src/Main.java src/config/*.java src/model/*.java src/presenter/*.java src/view/*.java src/view/*/*.java
 java -cp out Main
 ```
 
@@ -51,6 +51,7 @@ La animación arranca **parada**: el fuego está apagado hasta que se pulsa Inic
 │ Chispas (%)   ──●──────  │                                      │
 │ Puntos fríos  ──●──────  │               FUEGO                  │
 │ Enfriamiento  ●────────  │              (Viewer)                │
+│ Paleta     [ Clásica ▾ ] │                                      │
 ├──────────────────────────┤                                      │
 │ Panel de Datos           │                                      │
 │ Estado:        En marcha │                                      │
@@ -68,6 +69,7 @@ La animación arranca **parada**: el fuego está apagado hasta que se pulsa Inic
 | **⏸ Pausar** | Congela el fuego tal como está. Si está parado no hace nada. |
 | **⏹ Parar** | Detiene la simulación, apaga el fuego (todas las temperaturas a 0) y pone los pasos a 0. |
 | **Deslizadores** | Cambian chispas (0–100 %), puntos fríos (0–100 %) y enfriamiento (0–10). El cambio se aplica al momento, mientras se mueven. Al abrir la ventana muestran los valores del modelo. |
+| **Paleta** | Elige el color del fuego (Clásica, Azul o Verde). El título de los paneles, los deslizadores y la lista cambian al mismo color. Funciona en cualquier estado. |
 
 El panel de datos se refresca solo, a la vez que el fuego.
 
@@ -77,30 +79,34 @@ El panel de datos se refresca solo, a la vez que el fuego.
 
 ```
 src/
-├── Main.java                 Punto de entrada: crea Modelo, Vista y Presentador y los inyecta
-├── config/                   Tipos compartidos por las tres capas
-│   ├── Estado.java           enum EN_MARCHA, EN_PAUSA, PARADO
-│   └── Config.java           record (chispas, puntosFrios, enfriamiento) + límites MIN/MAX
-├── model/                    Solo estado y números
-│   ├── IModel.java           Interfaz del modelo
-│   ├── Model.java            Modelo: estado, pasos y bucle de simulación en su propio hilo
-│   └── Fire.java             Matriz de temperaturas, parámetros y algoritmo del fuego
+├── Main.java                   Punto de entrada: crea Modelo, Vista y Presentador y los inyecta
+├── config/                     Tipos compartidos por las tres capas
+│   ├── Estado.java             enum EN_MARCHA, EN_PAUSA, PARADO
+│   └── Config.java             record (chispas, puntosFrios, enfriamiento) + límites MIN/MAX
+├── model/                      Solo estado y números
+│   ├── IModel.java             Interfaz del modelo
+│   ├── Model.java              Modelo: estado, pasos y bucle de simulación en su propio hilo
+│   └── Fire.java               Matriz de temperaturas, parámetros y algoritmo del fuego
 ├── presenter/
-│   ├── IPresenter.java       Interfaz del presentador
-│   └── Presenter.java        Une Modelo y Vista y valida la configuración
-└── view/                     Todo lo visual
-    ├── IView.java            Interfaz de la vista
-    ├── View.java             Ventana (JFrame), layout, botones y hilo de refresco
-    ├── ControlPanel.java     Botones Iniciar/Pausar/Parar y deslizadores
-    ├── DataPanel.java        Etiquetas con estado, pasos, FPS y valores actuales
-    ├── DataTask.java         Tarea (Runnable) que actualiza el DataPanel desde el EDT
-    ├── Tema.java             Colores de la interfaz
-    ├── BotonRedondo.java     Botón con las esquinas redondeadas
-    ├── SliderRedondo.java    Dibujo propio de la barra de los deslizadores
-    ├── Viewer.java           Canvas con doble buffer donde se pinta la imagen
-    ├── Render.java           Convierte temperaturas en una imagen ARGB
-    ├── Palette.java          Tabla temperatura → color (256 entradas)
-    └── ColorTargetDTO.java   Punto de control de la paleta (temperatura + ARGB)
+│   ├── IPresenter.java         Interfaz del presentador
+│   └── Presenter.java          Une Modelo y Vista y valida la configuración
+└── view/                       Todo lo visual
+    ├── IView.java              Interfaz de la vista
+    ├── View.java               Ventana (JFrame), layout, controles y hilo de refresco
+    ├── panel/                  Paneles de la ventana
+    │   ├── ControlPanel.java   Botones, deslizadores y selector de paleta
+    │   ├── DataPanel.java      Etiquetas con estado, pasos, FPS y valores actuales
+    │   └── DataTask.java       Tarea (Runnable) que actualiza el DataPanel desde el EDT
+    ├── estilo/                 Aspecto de la interfaz
+    │   ├── Tema.java           Colores de la interfaz
+    │   ├── BotonRedondo.java   Botón con las esquinas redondeadas
+    │   ├── SliderRedondo.java  Dibujo propio de la barra de los deslizadores
+    │   └── ComboOscuro.java    Dibujo propio del selector de paleta
+    └── fuego/                  Dibujo del fuego
+        ├── Viewer.java         Canvas con doble buffer donde se pinta la imagen
+        ├── Render.java         Convierte temperaturas en una imagen ARGB
+        ├── Palette.java        Tabla temperatura → color (256 entradas)
+        └── ColorTargetDTO.java Punto de control de la paleta (temperatura + ARGB)
 ```
 
 ---
@@ -167,6 +173,9 @@ classDiagram
     Canvas <|-- Viewer
     JButton <|-- BotonRedondo
     BasicSliderUI <|-- SliderRedondo
+    BasicComboBoxUI <|-- ComboOscuro
+    ControlPanel ..> ComboOscuro
+    ControlPanel ..> Palette
     ControlPanel ..> BotonRedondo
     ControlPanel ..> SliderRedondo
     Runnable <|.. View
@@ -185,7 +194,7 @@ classDiagram
 
 La vista y el modelo **nunca se comunican directamente**: todo pasa por el presentador y por interfaces, lo que permite cambiar una capa sin tocar las demás.
 
-`Main` crea las piezas y se las inyecta: la `Palette` se crea en `Main` y se pasa a la `View`, que con ella crea su `Render`. Ninguna clase crea sus propias dependencias.
+`Main` crea las piezas y se las inyecta: la lista de paletas se crea en `Main` y se pasa a la `View`, que crea su `Render` con la primera y rellena el selector con todas. Ninguna clase crea sus propias dependencias.
 
 ---
 
@@ -199,7 +208,7 @@ sequenceDiagram
     participant V as View
 
     Main->>M: new Model(width, height)  (crea Fire de 320 × 200, estado PARADO)
-    Main->>V: new View(Palette.createPalette())  (crea Viewer, ControlPanel, DataPanel, JFrame y Render)
+    Main->>V: new View(palettes)  (crea Viewer, ControlPanel, DataPanel, JFrame y Render)
     Main->>P: new Presenter(model, view)
     Main->>P: start()
     P->>V: setPresenter(this)
@@ -214,10 +223,10 @@ sequenceDiagram
     V->>V: lanza hilo "fire-view"
 ```
 
-1. `Main` crea el modelo (con el ancho 320 y el alto 200), la vista (con su paleta) y el presentador, y llama a `presenter.start()`.
+1. `Main` crea el modelo (con el ancho 320 y el alto 200), la vista (con la lista de paletas) y el presentador, y llama a `presenter.start()`.
 2. `Presenter.start()` registra el presentador en la vista, arranca el hilo del modelo y luego la vista.
 3. `View.setPresenter()` guarda el presentador y, en este orden:
-   - llama a `controlPanel.setActionListener(this)`, para que la propia `View` escuche los tres botones;
+   - llama a `controlPanel.setActionListener(this)`, para que la propia `View` escuche los tres botones y el selector de paleta;
    - llama a `controlPanel.setConfig(presenter.getConfig())`, para colocar los deslizadores en los valores del modelo;
    - llama a `controlPanel.setChangeListener(this)`, para escuchar los deslizadores. Va después de `setConfig` porque `setValue()` también avisa a los listeners: si fuera antes, se enviarían al modelo valores a medias.
 4. `View.start()` pide las primeras temperaturas para saber el tamaño del canvas (`temperatures[0].length` × `temperatures.length`), ajusta la ventana con `pack()`, la muestra y arranca su propio hilo de refresco.
@@ -249,7 +258,17 @@ El hilo del modelo **no se detiene nunca**: en cada vuelta mira el estado y solo
 
 ### Botones
 
-Cada botón tiene un `actionCommand` (constantes `INICIAR`, `PAUSAR` y `PARAR` de `View`). La `View` implementa `ActionListener` y en `actionPerformed` usa un `switch` sobre el comando para llamar al método correspondiente del presentador. No se usan lambdas.
+Cada botón tiene un `actionCommand` (constantes `INICIAR`, `PAUSAR` y `PARAR` de `View`). El selector de paleta tiene el suyo (`PALETA`). La `View` implementa `ActionListener` y en `actionPerformed` usa un `switch` sobre el comando para llamar al método correspondiente del presentador. No se usan lambdas.
+
+### Selector de paleta
+
+Al elegir una paleta, `actionPerformed` entra en el `case PALETA`:
+
+1. Pide la paleta elegida con `controlPanel.getPalette()`.
+2. Se la pasa al `Render` con `render.setPalette(...)`, así las siguientes imágenes salen con esos colores.
+3. Pasa el color de acento de la paleta a los dos paneles con `setAcento(...)`.
+
+Es el único caso que **no llama al presentador**: el color es solo visual y el modelo no sabe nada de él.
 
 ### Deslizadores
 
@@ -315,7 +334,7 @@ nueva = max(0, (actual + left + center + right) / 4 - random(0..cooling))
 
 ## La paleta de colores
 
-`Palette` (en la vista) precalcula un array de **256 colores ARGB**, uno por temperatura, interpolando linealmente entre varios **puntos de control** (`ColorTargetDTO`):
+`Palette` (en la vista) precalcula un array de **256 colores ARGB**, uno por temperatura, interpolando linealmente entre varios **puntos de control** (`ColorTargetDTO`). Cada paleta tiene además un **nombre** (el texto del selector) y un **color de acento** para la interfaz. Los puntos de la paleta clásica son:
 
 | Temperatura | Alpha | R | G | B | Color |
 |------------:|------:|----:|----:|----:|-------|
@@ -333,7 +352,15 @@ canal = round(from.canal + (to.canal - from.canal) * ratio)
 
 Así, en cada fotograma `Render` solo tiene que consultar `colors[temperatura]`, sin hacer cálculos de color.
 
-Para cambiar el aspecto del fuego (por ejemplo, un fuego azul) basta con modificar los puntos de `Palette.createPalette()`. El primer punto debe estar en la temperatura 0 y el último en la 255 para cubrir todo el array.
+### Las tres paletas
+
+| Paleta | Método | Temperatura 20 (R, G, B) | Temperatura 80 (R, G, B) | Acento (R, G, B) |
+|--------|--------|--------------------------|--------------------------|------------------|
+| Clásica | `createPaletteClasica()` | 224, 58, 0 | 255, 208, 32 | 255, 122, 26 |
+| Azul | `createPaletteAzul()` | 0, 40, 180 | 0, 170, 255 | 0, 170, 255 |
+| Verde | `createPaletteVerde()` | 0, 90, 20 | 60, 220, 40 | 60, 220, 40 |
+
+Las tres empiezan transparentes (temperatura 0) y terminan en blanco (255). Para añadir otra basta con escribir un método parecido y agregar la paleta a la lista de `Main`. El primer punto debe estar en la temperatura 0 y el último en la 255 para cubrir todo el array.
 
 ---
 
@@ -350,11 +377,11 @@ Los colores están reunidos como constantes en una sola clase, así que para cam
 | `FONDO_FUEGO` | `#0B0B0D` | Fondo del `Viewer` |
 | `FONDO` | `#16171B` | Fondo de la ventana |
 | `PANEL` | `#212329` | Fondo de los dos paneles y de los deslizadores |
-| `BOTON` | `#2D3038` | Fondo de los botones |
+| `BOTON` | `#2D3038` | Fondo de los botones y del selector |
 | `BORDE` | `#3A3D47` | Parte sin rellenar de la barra de los deslizadores |
 | `TEXTO` | `#ECECEF` | Texto de los botones, valores y números de los deslizadores |
 | `TEXTO_SUAVE` | `#9A9DA8` | Nombres de las filas |
-| `ACENTO` | `#FF7A1A` | Títulos de los paneles y tramo relleno de los deslizadores |
+| `ACENTO` | `#FF7A1A` | Acento de la paleta clásica |
 
 ### Botones — `BotonRedondo`
 
@@ -365,9 +392,21 @@ Hereda de `JButton` y sobrescribe `paintComponent`, el método que Swing llama c
 Un `JSlider` delega su dibujo en otra clase (su *UI*). `SliderRedondo` hereda de `BasicSliderUI`, sobrescribe `paintTrack` y se asigna con `slider.setUI(...)`. Dibuja dos franjas de 6 píxeles centradas en `trackRect` (la zona reservada a la barra):
 
 1. La barra completa en `Tema.BORDE`.
-2. Encima, en `Tema.ACENTO`, el tramo desde el inicio hasta el centro del tirador.
+2. Encima, en el color de acento que recibe en el constructor, el tramo desde el inicio hasta el centro del tirador.
 
 El tirador y las marcas son los de `BasicSliderUI`.
+
+### Selector — `ComboOscuro`
+
+Hereda de `BasicComboBoxUI` y cambia tres cosas:
+
+- `createArrowButton()` devuelve una flecha con los colores del tema.
+- `paintCurrentValue` y `paintCurrentValueBackground` pintan siempre como si no tuviera el foco, para que no aparezca el resaltado claro (a cambio, no se ve cuándo tiene el foco del teclado).
+- `setAcento(color)` cambia el color de la opción señalada en la lista.
+
+### Cambio de acento
+
+El acento empieza siendo el de la primera paleta y cambia con el selector. `ControlPanel.setAcento` lo aplica a su título, a los deslizadores (con una `SliderRedondo` nueva) y al selector; `DataPanel.setAcento`, a su título.
 
 ---
 
@@ -379,7 +418,7 @@ El programa usa tres hilos:
 |------|---------------|----------|------------|
 | **`Model-Fire`** | `Model.start()` | Si está `EN_MARCHA`: `update()` y `pasos++`. Después, `sleep(33 ms)` | ≈ 30 vueltas/s |
 | **`fire-view`** | `View.start()` | Pinta el fuego en el `Viewer`, cuenta los FPS y manda un `DataTask` al EDT. Después, `sleep(16 ms)` | ≈ 60 vueltas/s |
-| **EDT** (Swing) | Swing | Ejecuta los botones (`actionPerformed`), los deslizadores (`stateChanged`), `Viewer.paint()` y los `DataTask` | Cuando hay eventos |
+| **EDT** (Swing) | Swing | Ejecuta los botones y el selector (`actionPerformed`), los deslizadores (`stateChanged`), `Viewer.paint()` y los `DataTask` | Cuando hay eventos |
 
 Los dos hilos propios son **daemon**, así que no impiden que la JVM termine al cerrar la ventana.
 
@@ -398,6 +437,8 @@ Cómo se evita que un hilo lea datos a medio escribir:
 - **Una imagen nueva en cada fotograma**
   - `Render.getImage()` crea una `BufferedImage` nueva cada vez y solo la rellena el hilo `fire-view`.
   - El `Viewer` la recibe ya terminada y nadie vuelve a escribir en ella, así que no hace falta bloquearla.
+- **`volatile` en `Render.palette`**
+  - `setPalette()` la escribe el EDT al usar el selector y `getImage()` la lee el hilo `fire-view`.
 - **`volatile` en `Viewer.image`**
   - `setImage()` lo escribe el hilo `fire-view` y `paint()` lo lee el EDT.
 - **`DataTask` + `SwingUtilities.invokeLater`**
@@ -424,7 +465,7 @@ Cuando han pasado 1000 ms o más desde `inicioSegundo`, `fps` toma el valor del 
 ## Referencia de clases
 
 ### `Main`
-Punto de entrada. Define el tamaño (`width` = 320, `height` = 200), crea `Model(width, height)`, `View(Palette.createPalette())` y `Presenter(model, view)`, y llama a `presenter.start()`. No usa lambdas.
+Punto de entrada. Define el tamaño (`width` = 320, `height` = 200), crea `Model(width, height)`, la lista de paletas, `View(palettes)` y `Presenter(model, view)`, y llama a `presenter.start()`. No usa lambdas.
 
 ### Paquete `config`
 
@@ -509,7 +550,7 @@ Guarda la matriz de temperaturas y los parámetros, e implementa el algoritmo.
 | `void mostrarError(String)` | Muestra un mensaje de error (`JOptionPane`). |
 
 #### `View` (implementa `IView`, `Runnable`, `ActionListener`, `ChangeListener`)
-- Recibe la `Palette` en el constructor y crea con ella su `Render`.
+- Recibe la lista de paletas en el constructor, crea su `Render` con la primera, aplica su acento a los paneles y pasa la lista al `ControlPanel`.
 - Crea un `JFrame` ("Fire Animation", `EXIT_ON_CLOSE`) con un `GridBagLayout` de dos columnas:
 
   | Componente | `gridx` | `gridy` | `gridheight` | Se estira |
@@ -519,29 +560,32 @@ Guarda la matriz de temperaturas y los parámetros, e implementa el algoritmo.
   | `Viewer` | 1 | 0 | 2 | En las dos direcciones, ocupa todo el alto |
 
 - El panel contenedor usa el color de fondo `Tema.FONDO`.
-- Constantes `INICIAR`, `PAUSAR` y `PARAR` con los `actionCommand` de los botones.
+- Constantes `INICIAR`, `PAUSAR`, `PARAR` y `PALETA` con los `actionCommand` de los botones y del selector.
 - `setPresenter()` guarda el presentador, se registra como listener de los botones, coloca los deslizadores con `presenter.getConfig()` y se registra como listener de los deslizadores.
 - `start()` usa las primeras temperaturas para dimensionar el canvas, muestra la ventana y lanza el hilo `fire-view`.
 - `run()`, en cada vuelta: pinta el fuego en el `Viewer`, cuenta los FPS, manda un `DataTask` con `invokeLater` y duerme `FRAME_MS = 16` ms.
-- `actionPerformed()` llama al presentador según el `actionCommand`.
+- `actionPerformed()` llama al presentador según el `actionCommand`; con `PALETA` cambia la paleta del `Render` y el acento de los paneles.
 - `stateChanged()` llama a `presenter.aplicarConfig(controlPanel.getConfig())`.
 
 #### `ControlPanel` (extiende `JPanel`)
 - Borde con título "Panel de Control" y `GridBagLayout`. Un contador `fila` indica dónde va la siguiente fila.
 - `addBotones()` añade un subpanel con ▶ Iniciar, ⏸ Pausar y ⏹ Parar, que son de tipo `BotonRedondo`.
 - `addFila(texto, componente)` añade una fila con una etiqueta y un deslizador (`JSlider` con los límites de `Config`).
-- `setActionListener(listener)` pone el `actionCommand` a cada botón y registra el listener en los tres.
+- `setActionListener(listener)` pone el `actionCommand` a cada botón y registra el listener en los tres y en el selector.
+- Recibe la lista de paletas en el constructor y rellena con ella un `JComboBox<Palette>` en la fila "Paleta".
+- `getPalette()` devuelve la paleta elegida.
+- `setAcento(color)` cambia el color del título, de los deslizadores y del selector.
 - `setChangeListener(listener)` registra el listener en los tres deslizadores.
 - `setConfig(config)` coloca los deslizadores en los valores del `Config`.
 - `getConfig()` devuelve un `Config` con los valores de los deslizadores.
-- `estilarBoton(boton)` y `estilarSlider(slider)` (privados) aplican los colores del tema a un botón y la `SliderRedondo` a un deslizador.
+- `estilarBoton(boton)` y `estilarSlider(slider)` (privados) aplican los colores del tema a un botón y la `SliderRedondo` a un deslizador; `estilarCombo()` hace lo mismo con el selector.
 - Los deslizadores de chispas y puntos fríos tienen un ancho preferido de 300 píxeles para que sus números no queden juntos; el `GridBagLayout` estira el de enfriamiento al mismo ancho.
 
 #### `DataPanel` (extiende `JPanel`)
 - Borde con título "Panel de Datos". Igual que el `ControlPanel`, usa un contador `fila` y `addFila(texto, componente)`.
 - Cada fila tiene el nombre fijo a la izquierda y un `JLabel` con el valor a la derecha (`estadoLabel`, `pasosLabel`, `fpsLabel`, `chispasLabel`, `puntosFriosLabel`, `enfriamientoLabel`).
 - `actualizar(Estado, int pasos, int fps, Config)` cambia el texto de las etiquetas de valor. Solo se debe llamar desde el EDT.
-- Usa los colores de `Tema`: nombres en `TEXTO_SUAVE`, valores en `TEXTO` y título en `ACENTO`.
+- Usa los colores de `Tema` (nombres en `TEXTO_SUAVE` y valores en `TEXTO`) y `setAcento(color)` cambia el color del título.
 - `nombreEstado(Estado)` (privado) traduce el estado a un texto legible: "En marcha", "En pausa" o "Parado".
 
 #### `DataTask` (implementa `Runnable`)
@@ -561,17 +605,22 @@ Clase `final` con constructor privado: solo contiene las constantes `Color` de l
 - `paintComponent(Graphics)` dibuja el fondo redondeado y después el texto.
 
 #### `SliderRedondo` (extiende `BasicSliderUI`)
-- El constructor recibe el `JSlider` que va a dibujar.
+- El constructor recibe el `JSlider` que va a dibujar y el color del tramo relleno.
 - `paintTrack(Graphics)` pinta la barra fina y el tramo relleno hasta el tirador.
 
+#### `ComboOscuro` (extiende `BasicComboBoxUI`)
+- Dibuja la flecha, el valor elegido y los colores de la lista del selector (ver [El aspecto de la interfaz](#el-aspecto-de-la-interfaz)).
+
 #### `Render`
-- Recibe la `Palette` en el constructor.
+- Recibe la primera `Palette` en el constructor; `setPalette()` la cambia en marcha.
 - `getImage(int[][] temperatures)` crea una `BufferedImage` `TYPE_INT_ARGB` nueva del tamaño de la matriz y pone cada píxel a `palette.color(temperatura)`.
 
 #### `Palette`
-- `Palette(List<ColorTargetDTO> targets)` construye la tabla de 256 colores interpolando entre los puntos de control.
+- `Palette(List<ColorTargetDTO> targets, Color acento, String nombre)` construye la tabla de 256 colores interpolando entre los puntos de control.
 - `int color(int temperatura)` devuelve el color ARGB empaquetado en un `int`.
-- `static Palette createPalette()` crea la paleta por defecto (transparente → rojo → amarillo → blanco).
+- `static Palette createPaletteClasica()`, `createPaletteAzul()` y `createPaletteVerde()` crean las tres paletas.
+- `getAcento()` devuelve el color de interfaz de la paleta.
+- `toString()` devuelve el nombre, que es lo que muestra el selector.
 - `mix(v1, v2, ratio)` hace la interpolación lineal de un canal.
 
 #### `ColorTargetDTO`
@@ -581,7 +630,7 @@ Objeto inmutable con `temperatura`, `alpha`, `red`, `green` y `blue`. Representa
 
 ## Parámetros
 
-Se cambian desde la ventana, moviendo los deslizadores:
+Se cambian desde la ventana, moviendo los deslizadores (la paleta, con su selector):
 
 | Parámetro | Atributo en `Fire` | Por defecto | Rango | Efecto al aumentarlo |
 |-----------|--------------------|:-----------:|:-----:|----------------------|
@@ -596,5 +645,5 @@ Fijos en el código:
 | `width`, `height` | `Main` | 320 × 200 | Más resolución (y más coste de CPU). |
 | `frameMS` | `Model` | 33 ms | Simulación más lenta. |
 | `FRAME_MS` | `View` | 16 ms | Menos refrescos por segundo (menos FPS). |
-| Puntos de control | `Palette.createPalette()` | transparente → rojo → amarillo → blanco | Cambia los colores del fuego. |
+| Puntos de control | `Palette.createPalette...()` | transparente → dos colores → blanco | Cambia los colores del fuego. |
 | Colores | `Tema` | tema oscuro con acento naranja | Cambia el aspecto de la interfaz. |

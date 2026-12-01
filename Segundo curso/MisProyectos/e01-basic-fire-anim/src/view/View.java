@@ -15,6 +15,7 @@ import javax.swing.event.ChangeListener;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.List;
 
 // Ventana principal: monta los paneles y el Viewer, escucha los controles y avisa al Presenter
 public class View implements IView, Runnable, ActionListener, ChangeListener {
@@ -31,17 +32,19 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
     private final int FRAME_MS = 16;
 
     
-    // actionCommand de cada botón
+    // actionCommand de los botones y del selector de paleta
     public static final String INICIAR = "BTN_INICIAR";
     public static final String PAUSAR = "BTN_PAUSAR";
     public static final String PARAR = "BTN_PARAR";
-    public View(Palette palette) {
+    public static final String PALETA = "DSP_PALETA";
+
+    public View(List<Palette> palettes) {
 
         viewer = new Viewer();
-        controlPanel = new ControlPanel();
+        controlPanel = new ControlPanel(palettes);
         dataPanel = new DataPanel();
-        dataPanel.setAcento(palette.getAcento());
-        controlPanel.setAcento(palette.getAcento());
+        dataPanel.setAcento(palettes.getFirst().getAcento());
+        controlPanel.setAcento(palettes.getFirst().getAcento());
 
         frame = new JFrame("Fire Animation");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -75,7 +78,7 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
 
         frame.add(p);
 
-        this.render = new Render(palette);
+        this.render = new Render(palettes.getFirst());
     }
 
     // Los valores se colocan antes de escuchar los deslizadores, para no aplicar valores a medias
@@ -136,13 +139,19 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
         }
     }
 
-    // Botones
+    // Botones y selector de paleta
     @Override
     public void actionPerformed(ActionEvent e) {
         switch (e.getActionCommand()) {
             case INICIAR -> presenter.iniciar();
             case PAUSAR -> presenter.pausar();
             case PARAR -> presenter.parar();
+            // El color es solo visual, así que no pasa por el presentador
+            case PALETA ->{
+                render.setPalette(controlPanel.getPalette());
+                controlPanel.setAcento(controlPanel.getPalette().getAcento());
+                dataPanel.setAcento(controlPanel.getPalette().getAcento());
+            }
         }
     }
 

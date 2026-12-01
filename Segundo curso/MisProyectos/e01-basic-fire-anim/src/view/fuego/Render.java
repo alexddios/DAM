@@ -4,7 +4,8 @@ import java.awt.image.BufferedImage;
 
 // Convierte la matriz de temperaturas en una imagen
 public class Render {
-    private final Palette palette;
+    // volatile: la cambia el hilo de Swing y la lee el hilo de repintado
+    private volatile Palette palette;
 
     public Render(Palette palette) {
         this.palette = palette;
@@ -19,5 +20,10 @@ public class Render {
             }
         }
         return image;
+    }
+
+    // Cambia los colores a partir de la siguiente imagen
+    public  void setPalette(Palette palette) {
+        this.palette = palette;
     }
 }

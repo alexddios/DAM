@@ -2,17 +2,20 @@ package view.panel;
 
 import config.Config;
 import view.estilo.BotonRedondo;
+import view.estilo.ComboOscuro;
 import view.estilo.SliderRedondo;
 import view.estilo.Tema;
 import view.View;
+import view.fuego.Palette;
 
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.ChangeListener;
 import java.awt.*;
 import java.awt.event.ActionListener;
+import java.util.List;
 
-// Panel con los botones de la animación y los deslizadores de los parámetros
+// Panel con los botones de la animación, los deslizadores de los parámetros y el selector de paleta
 public class ControlPanel extends JPanel {
     // Siguiente fila libre del GridBagLayout
     private int fila;
@@ -24,8 +27,10 @@ public class ControlPanel extends JPanel {
     private final JSlider puntosFrios;
     private final JSlider enfriamiento;
     private final TitledBorder titledBorder;
+    private final JComboBox<Palette> paletteJComboBox;
+    private final ComboOscuro comboUI;
 
-    public ControlPanel(){
+    public ControlPanel(List<Palette> palettes){
         setBackground(Tema.PANEL);
         titledBorder = new TitledBorder("Panel de Control");
         titledBorder.setTitleColor(Tema.ACENTO);
@@ -68,6 +73,16 @@ public class ControlPanel extends JPanel {
         addFila("Chispas (%)",chispas);
         addFila("Puntos fríos",puntosFrios);
         addFila("Enfriamiento",enfriamiento);
+
+        // Selector de paleta: cada opción muestra el toString() de la Palette
+        paletteJComboBox = new JComboBox<>();
+        for (Palette p:palettes){
+            paletteJComboBox.addItem(p);
+        }
+        addFila("Paleta",paletteJComboBox);
+        // Después de addFila, que también cambia el color de fondo
+        comboUI = new ComboOscuro();
+        estilarCombo();
     }
     // Coloca los tres botones en línea dentro de su propio panel
     private void addBotones() {
@@ -118,11 +133,13 @@ public class ControlPanel extends JPanel {
         iniciar.setActionCommand(View.INICIAR);
         pausar.setActionCommand(View.PAUSAR);
         parar.setActionCommand(View.PARAR);
+        paletteJComboBox.setActionCommand(View.PALETA);
 
-        // 2. El mismo listener escucha a los tres botones
+        // 2. El mismo listener escucha a los botones y al selector de paleta
         iniciar.addActionListener(listener);
         pausar.addActionListener(listener);
         parar.addActionListener(listener);
+        paletteJComboBox.addActionListener(listener);
     }
 
     // Registra el listener en los tres deslizadores
@@ -151,11 +168,23 @@ public class ControlPanel extends JPanel {
     private void estilarSlider(JSlider slider,Color color){
         slider.setUI(new SliderRedondo(slider,color));
     }
+    // Cambia la clase que dibuja el selector y le pone los colores del tema
+    private void estilarCombo(){
+        paletteJComboBox.setUI(comboUI);
+        paletteJComboBox.setForeground(Tema.TEXTO);
+        paletteJComboBox.setBackground(Tema.BOTON);
+    }
+    // Aplica el color de acento de la paleta al título, los deslizadores y el selector
     public void setAcento(Color color){
         titledBorder.setTitleColor(color);
+        comboUI.setAcento(color);
         estilarSlider(chispas,color);
         estilarSlider(puntosFrios,color);
         estilarSlider(enfriamiento,color);
         repaint();
+    }
+    // Paleta elegida en el selector
+    public Palette getPalette(){
+        return paletteJComboBox.getItemAt(paletteJComboBox.getSelectedIndex());
     }
 }

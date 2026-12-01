@@ -78,6 +78,7 @@ public class DataPanel extends JPanel {
             case EN_PAUSA -> "En pausa";
         };
     }
+    // Cambia el color del título por el acento de la paleta
     public void setAcento(Color color){
         titledBorder.setTitleColor(color);
         repaint();
