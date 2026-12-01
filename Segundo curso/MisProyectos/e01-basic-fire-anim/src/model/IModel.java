@@ -3,6 +3,7 @@ package model;
 import config.Config;
 import config.Estado;
 
+// Lo que el presentador puede pedirle al modelo
 public interface IModel {
     void update();
     void start();

@@ -5,6 +5,7 @@ import config.Estado;
 import model.IModel;
 import view.IView;
 
+// Intermediario: es el único que habla con el modelo y con la vista
 public class Presenter implements IPresenter{
     private final IModel model;
     private final IView view;
@@ -14,6 +15,7 @@ public class Presenter implements IPresenter{
         this.view = view;
     }
 
+    // La vista necesita el presentador antes de arrancar
     @Override
     public void start(){
         view.setPresenter(this);
@@ -26,6 +28,7 @@ public class Presenter implements IPresenter{
         model.iniciar();
     }
 
+    // Pausar estando parado no tiene sentido, así que se ignora
     @Override
     public void pausar() {
         if(model.getEstado() == Estado.PARADO){
@@ -44,6 +47,7 @@ public class Presenter implements IPresenter{
         return model.getTemperatures();
     }
 
+    // Solo llega al modelo una configuración válida
     @Override
     public void aplicarConfig(Config config) {
         String error = validar(config);
@@ -69,6 +73,7 @@ public class Presenter implements IPresenter{
         return model.getConfig();
     }
 
+    // Devuelve el mensaje del primer error, o null si todo es correcto
     private String validar(Config c){
         if (c.chispas() < Config.CHISPAS_MIN || c.chispas()> Config.CHISPAS_MAX){
             return String.format("Las chispas no pueden ser menor a %d o mayor a %d",

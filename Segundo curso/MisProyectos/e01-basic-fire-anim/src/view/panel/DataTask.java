@@ -1,8 +1,9 @@
-package view;
+package view.panel;
 
 import config.Config;
 import config.Estado;
 
+// Tarea que lleva una foto de los datos al EDT para actualizar el DataPanel
 public class DataTask implements Runnable{
     private final DataPanel dataPanel;
     private final Estado estado;

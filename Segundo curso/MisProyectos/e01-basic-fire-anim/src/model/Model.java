@@ -3,12 +3,15 @@ package model;
 import config.Config;
 import config.Estado;
 
+// Guarda el estado y los pasos, y mueve la simulación en su propio hilo
 public class Model implements IModel, Runnable {
 
+    // Milisegundos de espera entre pasos
     private final int frameMS = 33;
 
     private volatile Estado estado;
     private volatile int pasos;
+    // También es el cerrojo que protege las temperaturas y los parámetros
     private final Fire fire;
 
     public Model(int width, int height) {
@@ -23,6 +26,7 @@ public class Model implements IModel, Runnable {
         thread.start(); // El hilo se ejecuta
     }
 
+    // Bucle del hilo: solo avanza si está en marcha
     @Override
     public void run() {
         while (true) {
@@ -38,6 +42,7 @@ public class Model implements IModel, Runnable {
         }
     }
 
+    // Un paso de la simulación: chispas, puntos fríos y propagación
     @Override
     public void update() {
         synchronized (fire) {
@@ -47,6 +52,7 @@ public class Model implements IModel, Runnable {
         }
     }
 
+    // Devuelve una copia fila a fila para que la vista no lea la matriz mientras cambia
     @Override
     public int[][] getTemperatures() {
         synchronized (fire) {
@@ -69,6 +75,7 @@ public class Model implements IModel, Runnable {
         estado = Estado.EN_PAUSA;
     }
 
+    // Detiene la simulación, apaga el fuego y reinicia el contador
     @Override
     public void parar() {
         estado = Estado.PARADO;
@@ -95,6 +102,7 @@ public class Model implements IModel, Runnable {
         }
     }
 
+    // Lee los tres valores dentro del mismo bloqueo para que no se mezclen
     @Override
     public Config getConfig() {
         synchronized (fire) {
