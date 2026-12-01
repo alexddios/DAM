@@ -7,7 +7,9 @@ import view.Palette;
 import view.View;
 
 void main() {
-    IModel model = new Model();
+    final int width = 320;
+    final int height = 200;
+    IModel model = new Model(width,height);
     IView view = new View(Palette.createPalette());
     IPresenter presenter = new Presenter(model, view);
     presenter.start();

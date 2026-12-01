@@ -3,29 +3,30 @@ package model;
 import config.Config;
 import config.Estado;
 
-public class Model implements IModel,Runnable{
-    private final int width = 320;
-    private final int height = 200;
+public class Model implements IModel, Runnable {
+
     private final int frameMS = 33;
 
     private volatile Estado estado;
     private volatile int pasos;
     private final Fire fire;
 
-    public Model(){
-        fire = new Fire(width,height);
+    public Model(int width, int height) {
+        fire = new Fire(width, height);
         this.estado = Estado.PARADO;
     }
+
     @Override
     public void start() { // Inicia el hilo
         Thread thread = new Thread(this, "Model-Fire");
         thread.setDaemon(true); // el hilo se cierra solo al cerrar el programa
         thread.start(); // El hilo se ejecuta
     }
+
     @Override
     public void run() {
         while (true) {
-            if (estado == Estado.EN_MARCHA){
+            if (estado == Estado.EN_MARCHA) {
                 update();
                 pasos++;
             }
@@ -45,10 +46,11 @@ public class Model implements IModel,Runnable{
             fire.updateFlames();
         }
     }
+
     @Override
     public int[][] getTemperatures() {
-        synchronized (fire){
-            int [][] original = fire.getTemperatures();
+        synchronized (fire) {
+            int[][] original = fire.getTemperatures();
             int[][] copia = new int[original.length][];
             for (int i = 0; i < original.length; i++) {
                 copia[i] = original[i].clone();
@@ -70,10 +72,10 @@ public class Model implements IModel,Runnable{
     @Override
     public void parar() {
         estado = Estado.PARADO;
-        synchronized (fire){
+        synchronized (fire) {
             fire.restartTemperatures();
         }
-        pasos=0;
+        pasos = 0;
     }
 
     @Override
@@ -88,14 +90,14 @@ public class Model implements IModel,Runnable{
 
     @Override
     public void aplicarConfig(Config config) {
-        synchronized (fire){
+        synchronized (fire) {
             fire.setAtributos(config);
         }
     }
 
     @Override
     public Config getConfig() {
-        synchronized (fire){
+        synchronized (fire) {
             return new Config(
                     fire.getSparksPercentage(),
                     fire.getCoolPointsPercentage(),
