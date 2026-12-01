@@ -44,7 +44,7 @@ public class VisorImagen extends JPanel {
             ventana.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
             // IMPORTANTE: Cambia esta ruta a la ubicación real de tu imagen (usa '/' o '\\' en Windows)
-            String ruta = "C:\\Users\\alexd\\DAM\\Segundo curso\\Introduccion a los videojuegos\\Imagen\\pikachu.jpg";
+            String ruta = "pikachu.jpg";
             VisorImagen panel = new VisorImagen(ruta);
 
             ventana.add(panel);

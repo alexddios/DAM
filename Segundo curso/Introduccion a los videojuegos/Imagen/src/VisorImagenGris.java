@@ -75,7 +75,7 @@ public class VisorImagenGris extends JPanel {
             ventana.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
             // IMPORTANTE: Cambia la ruta por una imagen real de tu disco
-            String ruta = "C:\\Users\\alexd\\DAM\\Segundo curso\\Introduccion a los videojuegos\\Imagen\\pikachu.jpg";
+            String ruta = "pikachu.jpg";
             VisorImagenGris panel = new VisorImagenGris(ruta);
 
             ventana.add(panel);
