@@ -74,8 +74,13 @@ export default function DemoVideo() {
         Tiempo: {tiempo.toFixed(1)} / {player.duration.toFixed(1)} s · Veces terminado: {finales}
       </Text>
 
-      {/* "error?.message" lee el mensaje solo si hay un error */}
-      {status === 'error' && <Text style={styles.error}>Error: {error?.message}</Text>}
+
+      {status === 'error' && (
+          <View>
+            <Text style={styles.error}>No se ha podido cargar el vídeo. Revisa tu conexión y pulsa Reintentar.</Text>
+            <Button title="Reintentar" onPress={() => cambiarFuente(fuenteActual)} />
+          </View>
+      )}
     </View>
   );
 }
