@@ -15,6 +15,7 @@ const VIDEO_ROTO = 'https://example.invalid/no-existe.mp4'; // para probar error
 export default function DemoVideo() {
   const [tiempo, setTiempo] = useState(0);   // segundo actual
   const [finales, setFinales] = useState(0); // veces que ha llegado al final
+  const [fuenteActual,setFuenteActual] = useState(VIDEO_LOCAL);
 
   // Demo 4: crear el reproductor
   const player = useVideoPlayer(VIDEO_LOCAL, (p) => {
@@ -31,6 +32,7 @@ export default function DemoVideo() {
 
   // Cambiar de vídeo sin crear otro reproductor
   async function cambiarFuente(fuente) {
+    setFuenteActual(fuente);
     try {
       await player.replaceAsync(fuente);
       setTiempo(0);
