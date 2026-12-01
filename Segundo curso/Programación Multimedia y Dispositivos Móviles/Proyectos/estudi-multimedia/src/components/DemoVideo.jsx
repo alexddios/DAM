@@ -67,7 +67,7 @@ export default function DemoVideo() {
         Estado: {status} · {isPlaying ? 'Reproduciendo' : 'Parado'}
       </Text>
       <Text style={styles.texto}>
-        Tiempo: {tiempo.toFixed(1)} s · Veces terminado: {finales}
+        Tiempo: {tiempo.toFixed(1)} / {player.duration.toFixed(1)} s · Veces terminado: {finales}
       </Text>
 
       {/* "error?.message" lee el mensaje solo si hay un error */}
