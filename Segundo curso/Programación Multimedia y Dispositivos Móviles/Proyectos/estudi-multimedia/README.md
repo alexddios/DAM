@@ -18,12 +18,14 @@ src/
 │   ├── index.jsx          # Inicio
 │   ├── imagenes.jsx       # Galería, cámara y procesado
 │   ├── audio.jsx          # Notas de voz
-│   └── video.jsx          # Reproductor de vídeo
+│   ├── video.jsx          # Reproductor de vídeo
+│   └── animacion.jsx      # Animaciones
 ├── components/
 │   ├── FichaImagen.jsx    # Imagen con sus datos
 │   ├── Laboratorio.jsx    # Redimensionar, recortar y convertir
 │   ├── DemoAudio.jsx      # Grabar y reproducir
-│   └── DemoVideo.jsx      # Vídeo local, remoto y HLS
+│   ├── DemoVideo.jsx      # Vídeo local, remoto y HLS
+│   └── DemoAnimacion.jsx  # Entrada animada y bucle
 └── constants/
     └── colores.js         # Colores comunes
 docs/
