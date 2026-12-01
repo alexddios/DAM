@@ -1,6 +1,6 @@
 // useEffect ejecuta código solo cuando aparece el componente
-import { useEffect, useState } from 'react';
-import { Alert, Button, StyleSheet, Text, View } from 'react-native';
+import {useEffect, useRef, useState} from 'react';
+import {Alert, Animated, Button, StyleSheet, Text, View} from 'react-native';
 // Librería de los apuntes para grabar y reproducir audio
 import {
   RecordingPresets,
@@ -17,6 +17,9 @@ export default function DemoAudio() {
   // Demo 3a: la grabadora y su estado (isRecording, durationMillis)
   const grabadora = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const estadoGrabadora = useAudioRecorderState(grabadora);
+  const escala = useRef(new Animated.Value(1)).current;
+
+
   const [uriGrabacion, setUriGrabacion] = useState(null); // dónde está el audio
   // Microejercicio 3
   const [listaNotas,setListaNotas] = useState([]);          // notas grabadas: { uri, duracion }
@@ -94,6 +97,19 @@ export default function DemoAudio() {
     reproducir();
     setUriNotaPuesta(nota.uri);
   }
+  useEffect(() => {
+    if (!estadoGrabadora.isRecording){
+      return;
+    }
+    const bucle = Animated.loop(
+        Animated.sequence([
+          Animated.timing(escala, { toValue: 1.15, duration: 1200, useNativeDriver: true }),
+          Animated.timing(escala, { toValue: 1, duration: 1200, useNativeDriver: true }),
+        ])
+    );
+    bucle.start();
+    return () => bucle.stop(); // limpieza al desmontar
+  }, [escala,estadoGrabadora.isRecording]);
 
   return (
     <View style={styles.audio}>
@@ -103,7 +119,10 @@ export default function DemoAudio() {
       <Button title="Detener" onPress={detener} disabled={!estadoGrabadora.isRecording} />
       {/* Contador: solo se ve mientras se graba */}
       {estadoGrabadora.isRecording && (
-          <Text style={styles.texto}>Grabando... {(estadoGrabadora.durationMillis/1000).toFixed(1)} s</Text>
+          <View>
+            <Text style={styles.texto}>Grabando... {(estadoGrabadora.durationMillis/1000).toFixed(1)} s</Text>
+            <Animated.View style={[styles.circulo, { transform: [{ scale: escala }] }]} />
+          </View>
       )}
       {/* Explica por qué el botón Grabar está desactivado */}
       {sinPermiso && (
@@ -147,5 +166,13 @@ const styles = StyleSheet.create({
   texto: {
     textAlign: 'center',
     color: colores.textoSuave,
+  },
+  circulo: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    alignSelf: 'center',
+    marginVertical: 8,
+    backgroundColor: colores.peligro,
   },
 });

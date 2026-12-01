@@ -32,6 +32,7 @@ export default function Layout() {
         <Stack.Screen name="imagenes" options={conVolver('Imágenes')} />
         <Stack.Screen name="audio" options={conVolver('Audio')} />
         <Stack.Screen name="video" options={conVolver('Vídeo')} />
+        <Stack.Screen name="animacion" options={conVolver('Animación')} />
       </Stack>
     </>
   );

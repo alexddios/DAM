@@ -9,6 +9,7 @@ export default function Inicio() {
       <Button title="Imágenes" onPress={() => router.push('/imagenes')} />
       <Button title="Audio" onPress={() => router.push('/audio')} />
       <Button title="Vídeo" onPress={() => router.push('/video')} />
+      <Button title="Animación" onPress={() => router.push('/animacion')} />
     </View>
   );
 }
