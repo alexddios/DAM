@@ -9,7 +9,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
-// La View es solo la ventana: contiene el Viewer (canvas) y hace de puente con el Presenter
+// Ventana principal: monta los paneles y el Viewer, escucha los controles y avisa al Presenter
 public class View implements IView, Runnable, ActionListener, ChangeListener {
     private final ControlPanel controlPanel;
     private final DataPanel dataPanel;
@@ -20,8 +20,11 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
 
     private final Render render;
 
+    // Milisegundos de espera entre repintados
     private final int FRAME_MS = 16;
 
+    
+    // actionCommand de cada botón
     public static final String INICIAR = "BTN_INICIAR";
     public static final String PAUSAR = "BTN_PAUSAR";
     public static final String PARAR = "BTN_PARAR";
@@ -33,7 +36,9 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
         frame = new JFrame("Fire Animation");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
+        // Panel contenedor: controles y datos a la izquierda, fuego a la derecha
         JPanel p = new JPanel(new GridBagLayout());
+        p.setBackground(Tema.FONDO);
         GridBagConstraints gc = new GridBagConstraints();
 
         gc.gridx = 1;
@@ -63,6 +68,7 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
         this.render = new Render(palette);
     }
 
+    // Los valores se colocan antes de escuchar los deslizadores, para no aplicar valores a medias
     @Override
     public void setPresenter(IPresenter presenter) {
         this.presenter = presenter;
@@ -75,13 +81,13 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
     public void start() {
         int[][] temperatures = presenter.getTemperatures();
 
-        //usamos first para settear la ventana
+        // Las primeras temperaturas dan el tamaño del canvas
         viewer.setPreferredSize(new Dimension(temperatures[0].length, temperatures.length));
-        //Frame - ventana principal
+        // Ajusta la ventana a sus componentes y la muestra
         frame.pack();
         frame.setVisible(true);
 
-        //Hilos
+        // Hilo de repintado
         Thread thread = new Thread(this, "fire-view");
         thread.setDaemon(true);
         thread.start();
@@ -92,6 +98,7 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
         JOptionPane.showMessageDialog(frame, mensaje, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
+    // Bucle de repintado: pinta el fuego, cuenta los FPS y actualiza los datos
     @Override
     public void run() {
         int contadorFrames = 0;
@@ -119,6 +126,7 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
         }
     }
 
+    // Botones
     @Override
     public void actionPerformed(ActionEvent e) {
         switch (e.getActionCommand()) {
@@ -128,6 +136,7 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
         }
     }
 
+    // Deslizadores: cualquiera de los tres aplica la configuración completa
     @Override
     public void stateChanged(ChangeEvent e) {
         presenter.aplicarConfig(controlPanel.getConfig());

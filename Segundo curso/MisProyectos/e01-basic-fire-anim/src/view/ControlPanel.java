@@ -3,11 +3,14 @@ package view;
 import config.Config;
 
 import javax.swing.*;
+import javax.swing.border.TitledBorder;
 import javax.swing.event.ChangeListener;
 import java.awt.*;
 import java.awt.event.ActionListener;
 
+// Panel con los botones de la animación y los deslizadores de los parámetros
 public class ControlPanel extends JPanel {
+    // Siguiente fila libre del GridBagLayout
     private int fila;
     private final JButton iniciar;
     private final JButton pausar;
@@ -17,19 +20,32 @@ public class ControlPanel extends JPanel {
     private final JSlider puntosFrios;
     private final JSlider enfriamiento;
     public ControlPanel(){
-        setBorder(BorderFactory.createTitledBorder("Panel de Control"));
+        setBackground(Tema.PANEL);
+        TitledBorder titledBorder = new TitledBorder("Panel de Control");
+        titledBorder.setTitleColor(Tema.ACENTO);
+        setBorder(titledBorder);
         setLayout(new GridBagLayout());
         this.fila =0;
 
-        iniciar = new JButton("▶ Iniciar");
-        pausar = new JButton("⏸ Pausar");
-        parar = new JButton("⏹ Parar");
+        iniciar = new BotonRedondo("▶ Iniciar");
+        pausar = new BotonRedondo("⏸ Pausar");
+        parar = new BotonRedondo("⏹ Parar");
+
+        estilarBoton(iniciar);
+        estilarBoton(pausar);
+        estilarBoton(parar);
+
 
         addBotones();
 
+        // Solo se fijan los límites: los valores iniciales llegan del modelo con setConfig()
         chispas = new JSlider(Config.CHISPAS_MIN,Config.CHISPAS_MAX);
         puntosFrios = new JSlider(Config.PUNTO_FRIO_MIN,Config.PUNTO_FRIO_MAX);
         enfriamiento = new JSlider(Config.ENFRIAMIENTO_MIN,Config.ENFRIAMIENTO_MAX);
+
+        estilarSlider(chispas);
+        estilarSlider(puntosFrios);
+        estilarSlider(enfriamiento);
 
         chispas.setMajorTickSpacing(10);
         puntosFrios.setMajorTickSpacing(10);
@@ -43,12 +59,18 @@ public class ControlPanel extends JPanel {
         puntosFrios.setPaintLabels(true);
         enfriamiento.setPaintLabels(true);
 
+        // Más anchos para que los números no queden juntos (la altura no cambia)
+        chispas.setPreferredSize(new Dimension(300,chispas.getPreferredSize().height));
+        puntosFrios.setPreferredSize(new Dimension(300,puntosFrios.getPreferredSize().height));
+
         addFila("Chispas (%)",chispas);
         addFila("Puntos fríos",puntosFrios);
         addFila("Enfriamiento",enfriamiento);
     }
+    // Coloca los tres botones en línea dentro de su propio panel
     private void addBotones() {
         JPanel panelBotones = new JPanel(new GridBagLayout());
+        panelBotones.setBackground(Tema.PANEL);
         GridBagConstraints cb = new GridBagConstraints();
         cb.gridy = 0;
         cb.insets = new Insets(2, 2, 2, 2);
@@ -68,6 +90,7 @@ public class ControlPanel extends JPanel {
         add(panelBotones, c);
         fila++;
     }
+    // Añade una fila con una etiqueta a la izquierda y el componente a la derecha
     private void addFila(String texto, JComponent componente) {
         GridBagConstraints c = new GridBagConstraints();
         c.gridy = fila;
@@ -75,10 +98,14 @@ public class ControlPanel extends JPanel {
         c.anchor = GridBagConstraints.WEST;
 
         c.gridx = 0;
-        add(new JLabel(texto), c);
+        JLabel label = new JLabel(texto);
+        label.setForeground(Tema.TEXTO_SUAVE);
+        add(label, c);
 
         c.gridx = 1;
         c.fill = GridBagConstraints.HORIZONTAL;
+        componente.setForeground(Tema.TEXTO);
+        componente.setBackground(Tema.PANEL);
         add(componente, c);
 
         fila++;
@@ -90,24 +117,36 @@ public class ControlPanel extends JPanel {
         pausar.setActionCommand(View.PAUSAR);
         parar.setActionCommand(View.PARAR);
 
-        // 2. El mismo listener escucha a los cuatro botones
+        // 2. El mismo listener escucha a los tres botones
         iniciar.addActionListener(listener);
         pausar.addActionListener(listener);
         parar.addActionListener(listener);
     }
 
+    // Registra el listener en los tres deslizadores
     public void setChangeListener(ChangeListener listener){
         chispas.addChangeListener(listener);
         puntosFrios.addChangeListener(listener);
         enfriamiento.addChangeListener(listener);
     }
+    // Lee los valores actuales de los deslizadores
     public Config getConfig(){
         return new Config(chispas.getValue(),puntosFrios.getValue(),enfriamiento.getValue());
     }
 
+    // Coloca los deslizadores en los valores indicados
     public void setConfig(Config config){
         chispas.setValue(config.chispas());
         puntosFrios.setValue(config.puntosFrios());
         enfriamiento.setValue(config.enfriamiento());
+    }
+    // Colores del tema para un botón
+    private void estilarBoton(JButton boton){
+        boton.setForeground(Tema.TEXTO);
+        boton.setBackground(Tema.BOTON);
+    }
+    // Cambia la clase que dibuja el deslizador
+    private void estilarSlider(JSlider slider){
+        slider.setUI(new SliderRedondo(slider));
     }
 }

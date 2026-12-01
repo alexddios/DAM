@@ -1,5 +1,6 @@
 package config;
 
+// Los tres parámetros del fuego juntos y los límites de cada uno
 public record Config(int chispas, int puntosFrios, int enfriamiento) {
     public static final int CHISPAS_MIN = 0;
     public static final int CHISPAS_MAX = 100;

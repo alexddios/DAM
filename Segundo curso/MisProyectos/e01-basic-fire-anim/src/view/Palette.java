@@ -4,17 +4,18 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
+// Tabla que traduce cada temperatura (0-255) a un color ARGB
 public class Palette {
     private final int [] colors = new int[256];
 
     public Palette(List<ColorTargetDTO> targets) {
-        // 1. Recorrer targets de la futura paleta
+        // Recorre los puntos de control de dos en dos y rellena el tramo entre ambos
         for(int i=0; i<targets.size()-1;i++){
             ColorTargetDTO from = targets.get(i);
             ColorTargetDTO to  = targets.get(i+1);
 
-            //Rango = B - A
-            //Hablamos de temperatura
+            // Rango = temperatura final - temperatura inicial
+            // (hablamos de temperaturas)
             int range = to.temperatura() - from.temperatura();
             for (int t = from.temperatura(); t <= to.temperatura(); t++) {
                 double ratio = (double) (t - from.temperatura()) / range; // valor entre 0 y 1
@@ -28,20 +29,22 @@ public class Palette {
             }
         }
     }
+    // Color ya calculado para una temperatura
     public int color(int temperatura){
         return colors[temperatura];
     }
-    //Interpolación lineal
+    // Interpolación lineal de un canal de color
     private int mix(int v1, int v2, double ratio){
         return (int) Math.round(v1 + (v2-v1) * ratio);
     }
 
+    // Paleta por defecto del fuego
     public static  Palette createPalette(){
         List<ColorTargetDTO> targets = new ArrayList<>();
-        targets.add(new ColorTargetDTO(0,0,0,0,0));//negro
-        targets.add(new ColorTargetDTO(20,255,224,58,0));//rojo
-        targets.add(new ColorTargetDTO(80,255,255,208,32));//amarillo
-        targets.add(new ColorTargetDTO(255,255,255,255,255));//blanco
+        targets.add(new ColorTargetDTO(0,0,0,0,0));// transparente
+        targets.add(new ColorTargetDTO(20,255,224,58,0));// rojo anaranjado
+        targets.add(new ColorTargetDTO(80,255,255,208,32));// amarillo
+        targets.add(new ColorTargetDTO(255,255,255,255,255));// blanco
 
         return new Palette(targets);
     }

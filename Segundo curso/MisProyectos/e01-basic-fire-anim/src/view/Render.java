@@ -2,6 +2,7 @@ package view;
 
 import java.awt.image.BufferedImage;
 
+// Convierte la matriz de temperaturas en una imagen
 public class Render {
     private final Palette palette;
 
@@ -9,6 +10,7 @@ public class Render {
         this.palette = palette;
     }
 
+    // Crea una imagen nueva con un píxel por celda
     public BufferedImage getImage(int[][] temperatures) {
         BufferedImage image = new BufferedImage(temperatures[0].length, temperatures.length, BufferedImage.TYPE_INT_ARGB);
         for (int y = 0; y < temperatures.length; y++) {

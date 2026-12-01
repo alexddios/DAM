@@ -12,6 +12,7 @@ public class Viewer extends Canvas{
         repaint(); // Vuelve a dibujar -> Canvas
     }
 
+    // Doble buffer: se dibuja en memoria y se vuelca de una vez
     @Override
     public void paint(Graphics g){
         BufferedImage current = image;
@@ -20,7 +21,7 @@ public class Viewer extends Canvas{
         BufferedImage buffer = new BufferedImage(getWidth(),getHeight(),BufferedImage.TYPE_INT_ARGB);
         Graphics gb = buffer.getGraphics();
 
-        gb.setColor(Color.WHITE);
+        gb.setColor(Tema.FONDO_FUEGO);
         gb.fillRect(0,0,getWidth(),getHeight());
 
         gb.drawImage(current,0,0,getWidth(),getHeight(),null);
@@ -30,6 +31,7 @@ public class Viewer extends Canvas{
         g.drawImage(buffer, 0, 0, null);
     }
 
+    // Evita que AWT borre el fondo antes de repintar (parpadeo)
     @Override
     public void update(Graphics g){
         paint(g);

@@ -3,6 +3,7 @@ package presenter;
 import config.Config;
 import config.Estado;
 
+// Lo que la vista puede pedirle al presentador
 public interface IPresenter {
     void start();
     void iniciar();

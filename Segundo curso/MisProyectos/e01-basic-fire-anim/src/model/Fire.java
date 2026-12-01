@@ -4,7 +4,9 @@ import config.Config;
 
 import java.util.Random;
 
+// Matriz de temperaturas (0 = frío, 255 = máximo calor) y algoritmo del fuego
 public class Fire {
+    // Valores por defecto: probabilidad (%) de chispa y de punto frío, y enfriamiento máximo
     private  int sparksPercentage = 40;
     private  int coolPointsPercentage = 30;
     private  int cooling = 1;
@@ -21,6 +23,7 @@ public class Fire {
         temperatures = new int[height][width];
     }
 
+    // Enciende al azar celdas de la última fila (la base del fuego)
     public void sparksGeneration(){
         int base = height -1;
         for (int x = 0; x < width; x++) {
@@ -29,6 +32,7 @@ public class Fire {
             }
         }
     }
+    // Apaga al azar celdas de la base para que las llamas sean irregulares
     public void coolPointsGeneration(){
         int base = height -1;
         for (int x = 0; x < width; x++) {
@@ -51,6 +55,7 @@ public class Fire {
             }
         }
     }
+    // Apaga el fuego
     public void restartTemperatures(){
         for (int i = 0; i < temperatures.length; i++) {
             for (int j = 0; j < temperatures[0].length; j++) {
@@ -70,6 +75,7 @@ public class Fire {
     public int getHeight() {
         return height;
     }
+    // Cambia los tres parámetros del fuego
     public void setAtributos(Config config){
         this.sparksPercentage = config.chispas();
         this.coolPointsPercentage = config.puntosFrios();
