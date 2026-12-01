@@ -132,12 +132,12 @@ Modelo propuesto por **John Kotter** (profesor de Harvard, *Leading Change*, 199
 **Fase 1, preparar el terreno**
 
 1. **Crear sentido de urgencia:** que la plantilla entienda la oportunidad o amenaza y por qué hay que cambiar ya.
-2. **Formar una coalición guía:** un equipo de empleados comprometidos, con influencia entre sus compañeros y de distintas áreas, que lidere y comunique el cambio. Los jefes no lo integran (criterio del profesor): se encargan de que la empresa siga funcionando.
+2. **Formar una coalición guía:** participan **patrocinadores de la alta dirección y líderes de las áreas afectadas**. Son los patrocinadores del cambio y delegan las tareas directas en personas de su confianza.
 3. **Definir una visión estratégica:** aclarar cómo será el futuro y vincular las iniciativas a esa visión.
 
 **Fase 2, implicar y facilitar**
 
-4. **Reclutar un ejército de voluntarios:** movilizar a mucha gente que quiera contribuir.
+4. **Comunicar la visión y reclutar voluntarios:** las personas delegadas explican la visión, lideran el cambio junto a los trabajadores y suman gente que quiera contribuir.
 5. **Eliminar barreras:** quitar obstáculos (procesos, normas, falta de herramientas o de coordinación).
 6. **Generar victorias a corto plazo:** lograr, reconocer y comunicar pequeños éxitos pronto.
 
@@ -160,9 +160,9 @@ Truco para memorizar: **U**rgencia, **C**oalición, **V**isión, **V**oluntarios
 | Paso | Aplicación |
 |---|---|
 | 1. Urgencia | Dirección enseña a todas las áreas las facturas retrasadas, las reclamaciones y un competidor que ofrece seguimiento online |
-| 2. Coalición | Sin jefes: un conductor veterano respetado, una administrativa, un planificador de Tráfico, un mozo de Almacén, un comercial y un técnico de RRHH, con apoyo de un informático externo. Dirección y jefes respaldan el cambio y mantienen la empresa en marcha |
+| 2. Coalición | Patrocinadores: gerente y responsables de Administración, Tráfico, Almacén, Comercial y RRHH. Delegan en personas de confianza: un conductor veterano, una administrativa y un planificador, con apoyo de un informático externo |
 | 3. Visión | "En un año, cada entrega se registra desde el móvil y se factura el mismo día" |
-| 4. Voluntarios | Voluntarios de cada área prueban el sistema y ayudan a sus compañeros |
+| 4. Visión y voluntarios | Las personas delegadas explican la visión y voluntarios de cada área prueban el sistema y ayudan a sus compañeros |
 | 5. Barreras | Se elimina la doble entrada de datos, se compran móviles y RRHH ajusta horarios para la formación |
 | 6. Victorias | A los 3 meses, la ruta piloto factura el mismo día y se comunica a toda la empresa |
 | 7. Aceleración | Se extiende a todas las rutas, a Contabilidad, Almacén y a un portal de seguimiento para Comercial |
@@ -180,9 +180,9 @@ Truco para memorizar: **U**rgencia, **C**oalición, **V**isión, **V**oluntarios
 | Paso | Aplicación |
 |---|---|
 | 1. Urgencia | La directora muestra las citas perdidas del trimestre y los pacientes que piden reservar por Internet |
-| 2. Coalición | Sin jefes: una dentista interesada en la tecnología, una recepcionista y una auxiliar veterana. La directora respalda el cambio y mantiene la clínica en marcha |
+| 2. Coalición | Patrocinadoras: la directora y las responsables de Recepción y del Área clínica. Delegan en personas de confianza: una recepcionista y una auxiliar veterana |
 | 3. Visión | "Reservar en menos de un minuto, con recordatorio e historial disponible al instante" |
-| 4. Voluntarios | Dos recepcionistas y una auxiliar prueban el programa y forman al resto |
+| 4. Visión y voluntarios | Las personas delegadas explican la visión, y dos recepcionistas y una auxiliar prueban el programa y forman al resto |
 | 5. Barreras | Se importan las fichas antiguas, se dedican dos tardes a formación y se crea un protocolo de protección de datos |
 | 6. Victorias | El primer mes bajan los olvidos de citas gracias a los recordatorios |
 | 7. Aceleración | Se añaden firma digital, facturación integrada y reserva web |

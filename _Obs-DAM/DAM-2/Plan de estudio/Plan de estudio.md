@@ -2,8 +2,6 @@
 
 | Examen | Fecha | Hora |
 |---|---|---|
-| IPO | Martes 24 | 19:40–21:30 |
-| Acceso a Datos | Viernes 27 | 18:45–21:30 |
 | SGE | Lunes 30 | 17:20–19:40 (con el recreo de 18:15 a 18:45) |
 | PSP | Viernes 4 dic | desde las 16:25 |
 
