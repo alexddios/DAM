@@ -107,7 +107,7 @@ export default function DemoAudio() {
           Animated.timing(escala, { toValue: 1, duration: 1200, useNativeDriver: true }),
         ])
     );
-    bucle.start();
+    bucle.start(()=> console.log("La grabación ha terminado"));
     return () => bucle.stop(); // limpieza al desmontar
   }, [escala,estadoGrabadora.isRecording]);
 
