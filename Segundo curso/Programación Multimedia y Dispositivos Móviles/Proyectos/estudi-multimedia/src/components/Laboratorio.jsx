@@ -1,6 +1,6 @@
 // useState sirve para guardar datos que, al cambiar, vuelven a pintar la pantalla
-import { useState } from 'react';
-import { Alert, Button, Image, Platform, StyleSheet, Text, View } from 'react-native';
+import { useState,useRef,useEffect } from 'react';
+import { Alert, Button, Image, Platform, StyleSheet, Text, View,Animated } from 'react-native';
 // Librerías de los apuntes: una modifica imágenes y la otra lee archivos
 import { FlipType, ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { File } from 'expo-file-system';
@@ -24,10 +24,23 @@ export default function Laboratorio({ original }) {
   const [resultado, setResultado] = useState(null); // última imagen procesada
   const [tabla, setTabla] = useState([]);           // lista del microejercicio 2
   const [procesando, setProcesando] = useState(false); // true = botones desactivados
-
+  const aparicion = useRef(new Animated.Value(0)).current
+  const escala = aparicion.interpolate({inputRange: [0,1],outputRange:[0.5,1]});
   // Los 4 pasos de los apuntes siempre son:
   // 1. manipulate(uri)   2. transformar   3. renderAsync()   4. saveAsync()
   // Las funciones son "async" porque tardan: "await" espera a que terminen.
+
+  useEffect(() => {
+    if (!resultado) {
+      return;                 // todavía no hay nada que mostrar
+    }
+    aparicion.setValue(0);  // volver al principio
+    Animated.timing(aparicion, {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: true,
+    }).start(()=> console.log("Imagen procesada: aparición finalizada"));
+  }, [aparicion, resultado]);
 
   // Demo 2a · Redimensionar y convertir (CA c, d)
   async function procesar(formato) {
@@ -144,12 +157,12 @@ export default function Laboratorio({ original }) {
       {procesando && <Text style={styles.texto}>Procesando…</Text>}
 
       {resultado && (
-        <View>
+        <Animated.View style={{ opacity: aparicion, transform: [{scale: escala}] }}>
           <Image source={{ uri: resultado.uri }} style={styles.imagen} />
           <Text style={styles.texto}>
             {resultado.format} · {resultado.width} × {resultado.height} px · {resultado.kb} KB
           </Text>
-        </View>
+        </Animated.View>
       )}
 
       {/* "map" recorre la lista y pinta un Text por cada fila */}
@@ -186,5 +199,5 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderBottomWidth: 1,
     borderBottomColor: colores.borde,
-  },
+  }
 });
