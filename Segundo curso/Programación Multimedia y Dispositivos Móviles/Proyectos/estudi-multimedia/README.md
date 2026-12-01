@@ -94,22 +94,29 @@ Controles propios (`nativeControls={false}`): Reproducir / Pausa, −10 s y +10 
 
 ## Pruebas
 
-> Solo están rellenadas las pruebas confirmadas. Las celdas «Sin probar» o «Por confirmar» hay que completarlas con las pruebas propias antes de entregar.
+Dispositivo: móvil Android con Expo Go. Emulador: Android Studio (Medium Phone, Android 17) con Expo Go. Navegador: `npx expo start --web`. Los resultados del dispositivo los ha comprobado el autor; en el emulador solo se probó el vídeo.
 
 | Caso | Emulador | Dispositivo | Resultado |
 |---|---|---|---|
-| Fuente rota (botón «Roto») | Android Studio (Medium Phone, Android 17), Expo Go: estado `error`, mensaje y botón «Reintentar» visibles | Android, Expo Go | Estado `error` y mensaje en rojo, sin alerta; la app no se cierra |
-| Cargar «Local» después del error | Sin probar | Android, Expo Go | Se recupera y reproduce |
-| Cambiar de fuente mientras reproduce | Sin probar | Android, Expo Go | Carga bien y empieza a reproducirse sola |
+| Elegir imágenes de la galería (hasta 3) | Sin probar | Android | Correcto: se muestran con su ficha |
+| Hacer una foto | Sin probar | Android | Correcto |
+| Permiso de galería o cámara denegado | Sin probar | Android | Correcto: mensaje «Permiso denegado…» |
+| Redimensionar a 800 px en JPEG, WebP y PNG | Sin probar | Android | Correcto: muestra formato, dimensiones y KB |
+| Recortar, rotar y espejo | Sin probar | Android | Correcto |
+| Laboratorio de formatos | Sin probar | Android | Correcto: tabla de 9 filas |
+| Grabar notas de voz y reproducirlas | Sin probar | Android | Correcto: lista con Reproducir / Pausa en cada nota |
+| Permiso de micrófono denegado | Sin probar | Android | Correcto: «Grabar» desactivado y texto que explica el motivo |
+| Vídeo local, remoto y HLS | Local correcto | Android | Correcto |
+| Reproducir / Pausa | Correcto | Android | Correcto |
+| −10 s y +10 s | Correcto: desde 40 s, −10 lleva a ~30 s | Android | Correcto; antes del segundo 10, −10 vuelve al 0 |
+| Reproducir con el vídeo terminado | Correcto: un toque lo reinicia (antes hacían falta dos; corregido en `reproducirOPausar`) | Android | Correcto |
+| Fuente rota (botón «Roto») | Estado `error`, mensaje y botón «Reintentar» visibles | Android | Estado `error` y mensaje en rojo, sin alerta; la app no se cierra |
+| Pulsar «Reintentar» tras el error | Sin probar | Android | Correcto |
+| Cargar «Local» después del error | Sin probar | Android | Se recupera y reproduce |
+| Cambiar de fuente mientras reproduce | Sin probar | Android | Carga bien y empieza a reproducirse sola |
 | Cambiar de fuente mientras reproduce | Navegador | — | Falla: se queda en el primer fotograma, el botón sigue en «Pausa» y la duración sale `NaN`. Ver limitaciones |
-| −10 s y +10 s | Emulador: −10 desde 40 s lleva a ~30 s; +10 salta hacia delante | Sin probar | Funcionan |
-| Reproducir con el vídeo terminado | Emulador: un solo toque lo reinicia desde el principio (antes hacían falta dos; corregido en `reproducirOPausar`) | Sin probar | Funciona |
-| −10 s antes del segundo 10 | Por confirmar | Por confirmar | Vuelve al segundo 0 |
-| Pulsar «Reintentar» tras el error | Sin probar | Sin probar | Por confirmar |
-| Latido al grabar | Sin probar | Por confirmar | Aviso por consola al pulsar Detener |
-| Fundido de la imagen procesada | Sin probar | Sin probar | Por confirmar |
-| Permiso de micrófono denegado | Sin probar | Sin probar | Por confirmar |
-| Permiso de galería o cámara denegado | Sin probar | Sin probar | Por confirmar |
+| Latido al grabar y aviso al detener | Sin probar | Android | Correcto: aviso por consola al pulsar Detener |
+| Fundido y escala de la imagen procesada | Sin probar | Android | Correcto |
 
 ## Limitaciones conocidas
 
