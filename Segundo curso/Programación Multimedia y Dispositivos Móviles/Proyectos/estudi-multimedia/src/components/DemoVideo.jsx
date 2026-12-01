@@ -44,6 +44,10 @@ export default function DemoVideo() {
     if(isPlaying){
       player.pause();
     }else {
+      // Si el vídeo ya había llegado al final, volver al principio (no lo hace solo)
+      if (player.duration > 0 && player.currentTime >= player.duration - 0.1) {
+        player.currentTime = 0;
+      }
       player.play();
     }
   }

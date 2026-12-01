@@ -103,6 +103,7 @@ Controles propios (`nativeControls={false}`): Reproducir / Pausa, −10 s y +10 
 | Cambiar de fuente mientras reproduce | Sin probar | Android, Expo Go | Carga bien y empieza a reproducirse sola |
 | Cambiar de fuente mientras reproduce | Navegador | — | Falla: se queda en el primer fotograma, el botón sigue en «Pausa» y la duración sale `NaN`. Ver limitaciones |
 | −10 s y +10 s | Emulador: −10 desde 40 s lleva a ~30 s; +10 salta hacia delante | Sin probar | Funcionan |
+| Reproducir con el vídeo terminado | Emulador: un solo toque lo reinicia desde el principio (antes hacían falta dos; corregido en `reproducirOPausar`) | Sin probar | Funciona |
 | −10 s antes del segundo 10 | Por confirmar | Por confirmar | Vuelve al segundo 0 |
 | Pulsar «Reintentar» tras el error | Sin probar | Sin probar | Por confirmar |
 | Latido al grabar | Sin probar | Por confirmar | Aviso por consola al pulsar Detener |
@@ -113,7 +114,6 @@ Controles propios (`nativeControls={false}`): Reproducir / Pausa, −10 s y +10 
 ## Limitaciones conocidas
 
 - **Navegador:** al cambiar de vídeo mientras se reproduce, `expo-video` carga la fuente dos veces y el navegador interrumpe la reproducción (`AbortError: The play() request was interrupted by a new load request`). La causa se ha deducido leyendo el código de `expo-video` para web (`VideoPlayer.web.tsx` y `VideoView.web.tsx`). En Android no ocurre. Solución provisional: recargar la página.
-- **Reproducir al terminar el vídeo (emulador):** con el vídeo ya acabado, el primer toque en «Reproducir» no lo arrancó y hizo falta un segundo toque. Observado una vez en el emulador; sin confirmar en el móvil.
 - **HLS en la web:** puede no reproducirse en algunos navegadores.
 - **Vídeos remotos:** dependen de que los servidores de `media.w3.org` y `test-streams.mux.dev` estén disponibles.
 - **Sin development build:** no se han comprobado los textos de permisos en una app instalada ni en iOS.
