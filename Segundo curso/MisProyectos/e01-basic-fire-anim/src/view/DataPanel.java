@@ -50,11 +50,18 @@ public class DataPanel extends JPanel {
         fila++;
     }
     public void actualizar(Estado estado, int pasos, int fps, Config config){
-        estadoLabel.setText(estado.toString());
+        estadoLabel.setText(nombreEstado(estado));
         pasosLabel.setText(String.valueOf(pasos));
         fpsLabel.setText(String.valueOf(fps));
         chispasLabel.setText(String.format("%d%%",config.chispas()));
         puntosFriosLabel.setText(String.valueOf(config.puntosFrios()));
         enfriamientoLabel.setText(String.valueOf(config.enfriamiento()));
+    }
+    private String nombreEstado(Estado estado){
+        return switch (estado){
+            case PARADO -> "Parado";
+            case EN_MARCHA -> "En marcha";
+            case EN_PAUSA -> "En pausa";
+        };
     }
 }
