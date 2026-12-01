@@ -118,12 +118,32 @@ La escala usa una **interpolación**: el mismo valor `aparicion` (de 0 a 1) cont
 
 El botón «Laboratorio de formatos» genera 9 versiones de la imagen: tres anchos (1600, 800 y 400 px) y, para cada uno, JPEG con calidad 0.8, JPEG con calidad 0.4 y WebP con calidad 0.6. Cada fila muestra formato, calidad, dimensiones y KB.
 
+### Medidas
+
+Imagen original vertical hecha con el móvil. Resultado del botón «Laboratorio de formatos»:
+
+| Formato y calidad | Ancho | Dimensiones | Tamaño |
+|---|---|---|---|
+| JPEG 0.8 | 1600 px | 1600 × 2844 | 534 KB |
+| JPEG 0.4 | 1600 px | 1600 × 2844 | 294 KB |
+| WebP 0.6 | 1600 px | 1600 × 2844 | 222 KB |
+| JPEG 0.8 | 800 px | 800 × 1422 | 209 KB |
+| JPEG 0.4 | 800 px | 800 × 1422 | 115 KB |
+| WebP 0.6 | 800 px | 800 × 1422 | 109 KB |
+| JPEG 0.8 | 400 px | 400 × 711 | 75 KB |
+| JPEG 0.4 | 400 px | 400 × 711 | 40 KB |
+| WebP 0.6 | 400 px | 400 × 711 | 45 KB |
+
 ### Conclusiones
 
-> Pendiente: completar con las medidas propias del botón «Laboratorio de formatos» (ver «Cosas por completar» al final).
+1. **La resolución es lo que más reduce el tamaño.** Pasar de 1600 a 800 px (la cuarta parte de los píxeles) baja JPEG 0.8 de 534 a 209 KB (queda el 39 %), y de 800 a 400 px baja de 209 a 75 KB (el 36 %). No llega al 25 % porque el archivo no es exactamente proporcional a los píxeles.
+2. **Bajar la calidad de JPEG de 0.8 a 0.4 ahorra casi la mitad** a cualquier resolución: 534 a 294 KB (−45 %), 209 a 115 KB (−45 %) y 75 a 40 KB (−47 %), a costa de más pérdida visible.
+3. **WebP 0.6 es el más pequeño a 1600 y 800 px.** Pesa un 58 % menos que JPEG 0.8 a 1600 px (222 frente a 534 KB) y un 48 % menos a 800 px (109 frente a 209 KB). Frente a JPEG 0.4 la ventaja es del 24 % a 1600 px y solo del 5 % a 800 px. A 400 px ocurre lo contrario: JPEG 0.4 (40 KB) pesa menos que WebP 0.6 (45 KB).
+4. **Las escalas de calidad de JPEG y WebP no son equivalentes**, así que el tamaño no basta para elegir: hay que comparar también el resultado visual.
 
-1. La resolución es el factor que más reduce el tamaño: pasar de 800 a 400 px de ancho deja la cuarta parte de los píxeles, y el archivo se reduce mucho.
-2. A la misma resolución, JPEG 0.4 pesa menos que JPEG 0.8. Las escalas de calidad de JPEG y WebP no son equivalentes, así que también hay que comparar el resultado visual.
+### Formato elegido
+
+Para fotos que se van a mostrar en el móvil a unos 800 px de ancho, la mejor opción es **WebP con calidad 0.6**: a 800 px pesa 109 KB frente a los 209 KB de JPEG 0.8, y el aprovechamiento es mayor cuanto más grande es la imagen. **JPEG** sigue siendo preferible cuando se necesita máxima compatibilidad con otros programas o a resoluciones muy pequeñas, donde WebP deja de ahorrar.
 
 ## Recursos y fuentes
 
@@ -183,7 +203,3 @@ Dispositivo: móvil Android con Expo Go. Emulador: Android Studio (Medium Phone,
 - **Sin development build ni iOS:** no se han comprobado los textos de permisos en una app instalada ni en iOS. En `app.json` solo están configurados los plugins `expo-audio`, `expo-asset`, `expo-video` y `expo-router`; para una app instalada habría que revisar los textos de permisos de cámara y galería.
 - **Estado entre pantallas:** al volver al inicio se pierden las imágenes elegidas y la lista de notas, porque cada pantalla guarda su propio estado.
 - **Medidas de la web:** en el navegador el tamaño de los archivos se lee con `fetch`, porque `File` de `expo-file-system` no funciona allí.
-
-## Cosas por completar
-
-- Las conclusiones del laboratorio de formatos con las medidas reales (9 filas) de la pantalla de Imágenes.
