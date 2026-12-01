@@ -51,6 +51,10 @@ export default function DemoVideo() {
 
       <Button title={isPlaying ? 'Pausa':'Reproducir'} onPress={reproducirOPausar}></Button>
 
+      <View style={styles.fila}>
+        <Button title="-10" onPress={()=>player.seekBy(-10)}/>
+        <Button title="+10" onPress={() => player.seekBy(10)}/>
+      </View>
       {/* Los tres botones en una fila para ahorrar espacio */}
       <View style={styles.fila}>
         <Button title="Local" onPress={() => cambiarFuente(VIDEO_LOCAL)} />
