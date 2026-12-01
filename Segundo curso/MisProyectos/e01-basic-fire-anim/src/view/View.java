@@ -1,15 +1,16 @@
 package view;
 
-import config.Config;
 import presenter.IPresenter;
 
 import javax.swing.*;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 // La View es solo la ventana: contiene el Viewer (canvas) y hace de puente con el Presenter
-public class View implements IView, Runnable, ActionListener {
+public class View implements IView, Runnable, ActionListener, ChangeListener {
     private final ControlPanel controlPanel;
     private final DataPanel dataPanel;
     private IPresenter presenter;
@@ -24,8 +25,6 @@ public class View implements IView, Runnable, ActionListener {
     public static final String INICIAR = "BTN_INICIAR";
     public static final String PAUSAR = "BTN_PAUSAR";
     public static final String PARAR = "BTN_PARAR";
-    public static final String APLICAR = "BTN_APLICAR";
-
     public View(Palette palette) {
         viewer = new Viewer();
         controlPanel = new ControlPanel();
@@ -68,6 +67,8 @@ public class View implements IView, Runnable, ActionListener {
     public void setPresenter(IPresenter presenter) {
         this.presenter = presenter;
         controlPanel.setActionListener(this);
+        controlPanel.setConfig(this.presenter.getConfig());
+        controlPanel.setChangeListener(this);
     }
 
     @Override
@@ -124,8 +125,11 @@ public class View implements IView, Runnable, ActionListener {
             case INICIAR -> presenter.iniciar();
             case PAUSAR -> presenter.pausar();
             case PARAR -> presenter.parar();
-            case APLICAR -> presenter.aplicarConfig(controlPanel.getConfig());
         }
     }
 
+    @Override
+    public void stateChanged(ChangeEvent e) {
+        presenter.aplicarConfig(controlPanel.getConfig());
+    }
 }

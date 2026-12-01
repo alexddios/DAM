@@ -3,6 +3,7 @@ package view;
 import config.Config;
 
 import javax.swing.*;
+import javax.swing.event.ChangeListener;
 import java.awt.*;
 import java.awt.event.ActionListener;
 
@@ -15,8 +16,6 @@ public class ControlPanel extends JPanel {
     private final JSlider chispas;
     private final JSlider puntosFrios;
     private final JSlider enfriamiento;
-    private final JButton aplicar;
-
     public ControlPanel(){
         setBorder(BorderFactory.createTitledBorder("Panel de Control"));
         setLayout(new GridBagLayout());
@@ -28,9 +27,9 @@ public class ControlPanel extends JPanel {
 
         addBotones();
 
-        chispas = new JSlider(Config.CHISPAS_MIN,Config.CHISPAS_MAX,40);
-        puntosFrios = new JSlider(Config.PUNTO_FRIO_MIN,Config.PUNTO_FRIO_MAX,30);
-        enfriamiento = new JSlider(Config.ENFRIAMIENTO_MIN,Config.ENFRIAMIENTO_MAX,1);
+        chispas = new JSlider(Config.CHISPAS_MIN,Config.CHISPAS_MAX);
+        puntosFrios = new JSlider(Config.PUNTO_FRIO_MIN,Config.PUNTO_FRIO_MAX);
+        enfriamiento = new JSlider(Config.ENFRIAMIENTO_MIN,Config.ENFRIAMIENTO_MAX);
 
         chispas.setMajorTickSpacing(10);
         puntosFrios.setMajorTickSpacing(10);
@@ -47,15 +46,6 @@ public class ControlPanel extends JPanel {
         addFila("Chispas (%)",chispas);
         addFila("Puntos fríos",puntosFrios);
         addFila("Enfriamiento",enfriamiento);
-
-        aplicar = new JButton("Aplicar");
-
-        GridBagConstraints gb = new GridBagConstraints();
-        gb.gridx = 0;
-        gb.gridy = fila;
-        gb.gridwidth = 2;
-        add(aplicar,gb);
-        fila++;
     }
     private void addBotones() {
         JPanel panelBotones = new JPanel(new GridBagLayout());
@@ -99,16 +89,25 @@ public class ControlPanel extends JPanel {
         iniciar.setActionCommand(View.INICIAR);
         pausar.setActionCommand(View.PAUSAR);
         parar.setActionCommand(View.PARAR);
-        aplicar.setActionCommand(View.APLICAR);
 
         // 2. El mismo listener escucha a los cuatro botones
         iniciar.addActionListener(listener);
         pausar.addActionListener(listener);
         parar.addActionListener(listener);
-        aplicar.addActionListener(listener);
+    }
+
+    public void setChangeListener(ChangeListener listener){
+        chispas.addChangeListener(listener);
+        puntosFrios.addChangeListener(listener);
+        enfriamiento.addChangeListener(listener);
     }
     public Config getConfig(){
         return new Config(chispas.getValue(),puntosFrios.getValue(),enfriamiento.getValue());
     }
 
+    public void setConfig(Config config){
+        chispas.setValue(config.chispas());
+        puntosFrios.setValue(config.puntosFrios());
+        enfriamiento.setValue(config.enfriamiento());
+    }
 }

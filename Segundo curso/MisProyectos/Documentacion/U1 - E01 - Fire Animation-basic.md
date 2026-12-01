@@ -14,13 +14,12 @@ La ventana tiene el fuego a la derecha y, a la izquierda, un **panel de control*
 4. [Arquitectura MVP](#arquitectura-mvp)
 5. [Flujo de arranque](#flujo-de-arranque)
 6. [Estados de la animación](#estados-de-la-animación)
-7. [Flujo de un botón](#flujo-de-un-botón)
+7. [Flujo de los controles](#flujo-de-los-controles)
 8. [El algoritmo del fuego](#el-algoritmo-del-fuego)
 9. [La paleta de colores](#la-paleta-de-colores)
 10. [Hilos y sincronización](#hilos-y-sincronización)
 11. [Referencia de clases](#referencia-de-clases)
 12. [Parámetros](#parámetros)
-13. [Posibles mejoras](#posibles-mejoras)
 
 ---
 
@@ -51,10 +50,9 @@ La animación arranca **parada**: el fuego está apagado hasta que se pulsa Inic
 │ Chispas (%)   ──●──────  │                                      │
 │ Puntos fríos  ──●──────  │               FUEGO                  │
 │ Enfriamiento  ●────────  │              (Viewer)                │
-│        [Aplicar]         │                                      │
 ├──────────────────────────┤                                      │
 │ Panel de Datos           │                                      │
-│ Estado:        EN_MARCHA │                                      │
+│ Estado:        En marcha │                                      │
 │ Pasos:         1234      │                                      │
 │ FPS:           58        │                                      │
 │ Chispas:       40%       │                                      │
@@ -68,8 +66,7 @@ La animación arranca **parada**: el fuego está apagado hasta que se pulsa Inic
 | **▶ Iniciar** | Pone la simulación en marcha (o la reanuda si estaba en pausa). |
 | **⏸ Pausar** | Congela el fuego tal como está. Si está parado no hace nada. |
 | **⏹ Parar** | Detiene la simulación, apaga el fuego (todas las temperaturas a 0) y pone los pasos a 0. |
-| **Deslizadores** | Eligen chispas (0–100 %), puntos fríos (0–100 %) y enfriamiento (0–10). |
-| **Aplicar** | Envía los valores de los deslizadores al modelo. Hasta que no se pulsa, el fuego sigue con los anteriores. |
+| **Deslizadores** | Cambian chispas (0–100 %), puntos fríos (0–100 %) y enfriamiento (0–10). El cambio se aplica al momento, mientras se mueven. Al abrir la ventana muestran los valores del modelo. |
 
 El panel de datos se refresca solo, a la vez que el fuego.
 
@@ -93,7 +90,7 @@ src/
 └── view/                     Todo lo visual
     ├── IView.java            Interfaz de la vista
     ├── View.java             Ventana (JFrame), layout, botones y hilo de refresco
-    ├── ControlPanel.java     Botones Iniciar/Pausar/Parar, deslizadores y Aplicar
+    ├── ControlPanel.java     Botones Iniciar/Pausar/Parar y deslizadores
     ├── DataPanel.java        Etiquetas con estado, pasos, FPS y valores actuales
     ├── DataTask.java         Tarea (Runnable) que actualiza el DataPanel desde el EDT
     ├── Viewer.java           Canvas con doble buffer donde se pinta la imagen
@@ -149,6 +146,7 @@ classDiagram
     Presenter ..|> IPresenter
     Palette ..> ColorTargetDTO
     View ..|> ActionListener
+    View ..|> ChangeListener
     View *-- ControlPanel
     JPanel <|-- ControlPanel
     JPanel <|-- DataPanel
@@ -173,8 +171,8 @@ classDiagram
 | Capa | Responsabilidad |
 |------|-----------------|
 | **Modelo** (`model`) | Simula el fuego (`Fire`), guarda el estado (en marcha, en pausa o parado) y cuenta los pasos. Da **copias** de sus datos. Solo guarda números: no sabe nada de colores, imágenes ni Swing. |
-| **Presentador** (`presenter`) | Arranca el modelo y la vista y hace de intermediario. Recibe las órdenes de la vista (iniciar, pausar, parar, aplicar), **valida** la configuración y se la pasa al modelo, o le pide a la vista que muestre un error. |
-| **Vista** (`view`) | Monta la ventana con sus paneles, convierte las temperaturas en imagen (`Render` + `Palette`), la repinta periódicamente en el `Viewer` y refresca el `DataPanel`. Cuando se pulsa un botón avisa al presentador. No sabe nada del modelo. |
+| **Presentador** (`presenter`) | Arranca el modelo y la vista y hace de intermediario. Recibe las órdenes de la vista (iniciar, pausar, parar y cambiar la configuración), **valida** la configuración y se la pasa al modelo, o le pide a la vista que muestre un error. |
+| **Vista** (`view`) | Monta la ventana con sus paneles, convierte las temperaturas en imagen (`Render` + `Palette`), la repinta periódicamente en el `Viewer` y refresca el `DataPanel`. Cuando se pulsa un botón o se mueve un deslizador avisa al presentador. No sabe nada del modelo. |
 | **Config** (`config`) | `Estado` y `Config` son tipos de datos que usan las tres capas para hablar entre ellas. No tienen lógica. |
 
 La vista y el modelo **nunca se comunican directamente**: todo pasa por el presentador y por interfaces, lo que permite cambiar una capa sin tocar las demás.
@@ -192,11 +190,14 @@ sequenceDiagram
     participant M as Model
     participant V as View
 
-    Main->>M: new Model()  (crea Fire de 320 × 200, estado PARADO)
+    Main->>M: new Model(width, height)  (crea Fire de 320 × 200, estado PARADO)
     Main->>V: new View(Palette.createPalette())  (crea Viewer, ControlPanel, DataPanel, JFrame y Render)
     Main->>P: new Presenter(model, view)
     Main->>P: start()
-    P->>V: setPresenter(this)  (y la View se registra como listener de los botones)
+    P->>V: setPresenter(this)
+    V->>P: getConfig()
+    P->>M: getConfig()
+    V->>V: coloca los deslizadores y se registra como listener
     P->>M: start()  → lanza hilo "Model-Fire"
     P->>V: start()
     V->>P: getTemperatures()
@@ -205,9 +206,12 @@ sequenceDiagram
     V->>V: lanza hilo "fire-view"
 ```
 
-1. `Main` crea el modelo, la vista (con su paleta) y el presentador, y llama a `presenter.start()`.
+1. `Main` crea el modelo (con el ancho 320 y el alto 200), la vista (con su paleta) y el presentador, y llama a `presenter.start()`.
 2. `Presenter.start()` registra el presentador en la vista, arranca el hilo del modelo y luego la vista.
-3. `View.setPresenter()` guarda el presentador y llama a `controlPanel.setActionListener(this)`, para que la propia `View` escuche los cuatro botones.
+3. `View.setPresenter()` guarda el presentador y, en este orden:
+   - llama a `controlPanel.setActionListener(this)`, para que la propia `View` escuche los tres botones;
+   - llama a `controlPanel.setConfig(presenter.getConfig())`, para colocar los deslizadores en los valores del modelo;
+   - llama a `controlPanel.setChangeListener(this)`, para escuchar los deslizadores. Va después de `setConfig` porque `setValue()` también avisa a los listeners: si fuera antes, se enviarían al modelo valores a medias.
 4. `View.start()` pide las primeras temperaturas para saber el tamaño del canvas (`temperatures[0].length` × `temperatures.length`), ajusta la ventana con `pack()`, la muestra y arranca su propio hilo de refresco.
 
 El hilo del modelo arranca desde el principio, pero mientras el estado sea `PARADO` no calcula nada.
@@ -233,9 +237,15 @@ El hilo del modelo **no se detiene nunca**: en cada vuelta mira el estado y solo
 
 ---
 
-## Flujo de un botón
+## Flujo de los controles
 
-Ejemplo con **Aplicar**:
+### Botones
+
+Cada botón tiene un `actionCommand` (constantes `INICIAR`, `PAUSAR` y `PARAR` de `View`). La `View` implementa `ActionListener` y en `actionPerformed` usa un `switch` sobre el comando para llamar al método correspondiente del presentador. No se usan lambdas.
+
+### Deslizadores
+
+La `View` implementa también `ChangeListener`. Al mover cualquier deslizador:
 
 ```mermaid
 sequenceDiagram
@@ -245,8 +255,8 @@ sequenceDiagram
     participant P as Presenter
     participant M as Model
 
-    U->>CP: pulsa Aplicar
-    CP->>V: actionPerformed(e)  (actionCommand = "BTN_APLICAR")
+    U->>CP: mueve un deslizador
+    CP->>V: stateChanged(e)
     V->>CP: getConfig()
     CP-->>V: Config(chispas, puntosFrios, enfriamiento)
     V->>P: aplicarConfig(config)
@@ -259,7 +269,7 @@ sequenceDiagram
     end
 ```
 
-Cada botón tiene un `actionCommand` (constantes `INICIAR`, `PAUSAR`, `PARAR` y `APLICAR` de `View`). La `View` implementa `ActionListener` y en `actionPerformed` usa un `switch` sobre el comando para llamar al método correspondiente del presentador. No se usan lambdas.
+`stateChanged` no necesita distinguir qué deslizador se ha movido: en los tres casos hace lo mismo, leer los tres valores y enviarlos juntos.
 
 Los deslizadores ya no dejan elegir valores fuera de rango, pero el presentador **valida igualmente**: es la capa que decide qué es correcto, y así seguiría funcionando si la vista cambiara (por ejemplo, a campos de texto).
 
@@ -327,7 +337,7 @@ El programa usa tres hilos:
 |------|---------------|----------|------------|
 | **`Model-Fire`** | `Model.start()` | Si está `EN_MARCHA`: `update()` y `pasos++`. Después, `sleep(33 ms)` | ≈ 30 vueltas/s |
 | **`fire-view`** | `View.start()` | Pinta el fuego en el `Viewer`, cuenta los FPS y manda un `DataTask` al EDT. Después, `sleep(16 ms)` | ≈ 60 vueltas/s |
-| **EDT** (Swing) | Swing | Ejecuta los botones (`actionPerformed`), `Viewer.paint()` y los `DataTask` | Cuando hay eventos |
+| **EDT** (Swing) | Swing | Ejecuta los botones (`actionPerformed`), los deslizadores (`stateChanged`), `Viewer.paint()` y los `DataTask` | Cuando hay eventos |
 
 Los dos hilos propios son **daemon**, así que no impiden que la JVM termine al cerrar la ventana.
 
@@ -335,7 +345,7 @@ Cómo se evita que un hilo lea datos a medio escribir:
 
 - **`synchronized (fire)` en `Model`**
   - `fire` es el cerrojo común. Lo toman `update()` (modifica las temperaturas), `getTemperatures()` (las copia), `parar()` (las pone a 0), `aplicarConfig()` (cambia los parámetros) y `getConfig()` (los lee).
-  - Así la vista nunca recibe un fuego a medio actualizar, y un Aplicar no puede cambiar los parámetros a mitad de un paso.
+  - Así la vista nunca recibe un fuego a medio actualizar, y mover un deslizador no puede cambiar los parámetros a mitad de un paso.
   - En `getConfig()` los tres valores se leen dentro del mismo bloque, así que el `Config` devuelto nunca mezcla valores viejos y nuevos.
 - **`volatile` en `Model.estado` y `Model.pasos`**
   - Los escribe un hilo (el EDT al pulsar un botón, o `Model-Fire` al sumar pasos) y los leen otros.
@@ -372,7 +382,7 @@ Cuando han pasado 1000 ms o más desde `inicioSegundo`, `fps` toma el valor del 
 ## Referencia de clases
 
 ### `Main`
-Punto de entrada. Crea `Model()`, `View(Palette.createPalette())` y `Presenter(model, view)`, y llama a `presenter.start()`. No usa lambdas.
+Punto de entrada. Define el tamaño (`width` = 320, `height` = 200), crea `Model(width, height)`, `View(Palette.createPalette())` y `Presenter(model, view)`, y llama a `presenter.start()`. No usa lambdas.
 
 ### Paquete `config`
 
@@ -406,7 +416,7 @@ Las usan los deslizadores del `ControlPanel` y la validación del `Presenter`, a
 | `Config getConfig()` | Parámetros actuales del fuego. |
 
 #### `Model` (implementa `IModel`, `Runnable`)
-- Crea un `Fire` de **320 × 200** y empieza en estado `PARADO`.
+- Recibe el ancho y el alto en el constructor, crea con ellos su `Fire` y empieza en estado `PARADO`.
 - `start()` lanza el hilo daemon `Model-Fire`.
 - `run()` es un bucle infinito: si el estado es `EN_MARCHA` llama a `update()` y suma un paso, y siempre duerme `frameMS = 33` ms. Termina si el hilo se interrumpe.
 - `update()` ejecuta chispas → puntos fríos → propagación, todo dentro de `synchronized (fire)`.
@@ -426,7 +436,7 @@ Guarda la matriz de temperaturas y los parámetros, e implementa el algoritmo.
 | `updateFlames()` | Propaga el calor hacia arriba (ver algoritmo). |
 | `restartTemperatures()` | Pone todas las temperaturas a 0. |
 | `setAtributos(Config)` | Cambia los tres parámetros. |
-| `getSparksPercentage()`, `getCoolPontsPercentage()`, `getCooling()` | Getters de los parámetros. |
+| `getSparksPercentage()`, `getCoolPointsPercentage()`, `getCooling()` | Getters de los parámetros. |
 | `getTemperatures()`, `getWidth()`, `getHeight()` | Getters de la matriz. |
 
 ### Paquete `presenter`
@@ -456,7 +466,7 @@ Guarda la matriz de temperaturas y los parámetros, e implementa el algoritmo.
 | `void start()` | Muestra la ventana y arranca el refresco. |
 | `void mostrarError(String)` | Muestra un mensaje de error (`JOptionPane`). |
 
-#### `View` (implementa `IView`, `Runnable`, `ActionListener`)
+#### `View` (implementa `IView`, `Runnable`, `ActionListener`, `ChangeListener`)
 - Recibe la `Palette` en el constructor y crea con ella su `Render`.
 - Crea un `JFrame` ("Fire Animation", `EXIT_ON_CLOSE`) con un `GridBagLayout` de dos columnas:
 
@@ -466,24 +476,27 @@ Guarda la matriz de temperaturas y los parámetros, e implementa el algoritmo.
   | `DataPanel` | 0 | 1 | 1 | Ocupa lo que sobra abajo |
   | `Viewer` | 1 | 0 | 2 | En las dos direcciones, ocupa todo el alto |
 
-- Constantes `INICIAR`, `PAUSAR`, `PARAR` y `APLICAR` con los `actionCommand` de los botones.
-- `setPresenter()` guarda el presentador y se registra como listener del `ControlPanel`.
+- Constantes `INICIAR`, `PAUSAR` y `PARAR` con los `actionCommand` de los botones.
+- `setPresenter()` guarda el presentador, se registra como listener de los botones, coloca los deslizadores con `presenter.getConfig()` y se registra como listener de los deslizadores.
 - `start()` usa las primeras temperaturas para dimensionar el canvas, muestra la ventana y lanza el hilo `fire-view`.
 - `run()`, en cada vuelta: pinta el fuego en el `Viewer`, cuenta los FPS, manda un `DataTask` con `invokeLater` y duerme `FRAME_MS = 16` ms.
 - `actionPerformed()` llama al presentador según el `actionCommand`.
+- `stateChanged()` llama a `presenter.aplicarConfig(controlPanel.getConfig())`.
 
 #### `ControlPanel` (extiende `JPanel`)
 - Borde con título "Panel de Control" y `GridBagLayout`. Un contador `fila` indica dónde va la siguiente fila.
 - `addBotones()` añade un subpanel con ▶ Iniciar, ⏸ Pausar y ⏹ Parar.
 - `addFila(texto, componente)` añade una fila con una etiqueta y un deslizador (`JSlider` con los límites de `Config`).
-- El botón Aplicar va en su propia fila.
-- `setActionListener(listener)` pone el `actionCommand` a cada botón y registra el listener en los cuatro.
+- `setActionListener(listener)` pone el `actionCommand` a cada botón y registra el listener en los tres.
+- `setChangeListener(listener)` registra el listener en los tres deslizadores.
+- `setConfig(config)` coloca los deslizadores en los valores del `Config`.
 - `getConfig()` devuelve un `Config` con los valores de los deslizadores.
 
 #### `DataPanel` (extiende `JPanel`)
 - Borde con título "Panel de Datos". Igual que el `ControlPanel`, usa un contador `fila` y `addFila(texto, componente)`.
 - Cada fila tiene el nombre fijo a la izquierda y un `JLabel` con el valor a la derecha (`estadoLabel`, `pasosLabel`, `fpsLabel`, `chispasLabel`, `puntosFriosLabel`, `enfriamientoLabel`).
 - `actualizar(Estado, int pasos, int fps, Config)` cambia el texto de las etiquetas de valor. Solo se debe llamar desde el EDT.
+- `nombreEstado(Estado)` (privado) traduce el estado a un texto legible: "En marcha", "En pausa" o "Parado".
 
 #### `DataTask` (implementa `Runnable`)
 - Recibe en el constructor el `DataPanel` y los datos (estado, pasos, FPS y `Config`) y los guarda en atributos `final`.
@@ -511,7 +524,7 @@ Objeto inmutable con `temperatura`, `alpha`, `red`, `green` y `blue`. Representa
 
 ## Parámetros
 
-Se cambian desde la ventana (con Aplicar):
+Se cambian desde la ventana, moviendo los deslizadores:
 
 | Parámetro | Atributo en `Fire` | Por defecto | Rango | Efecto al aumentarlo |
 |-----------|--------------------|:-----------:|:-----:|----------------------|
@@ -523,16 +536,7 @@ Fijos en el código:
 
 | Parámetro | Clase | Valor | Efecto al aumentarlo |
 |-----------|-------|-------|----------------------|
-| `width`, `height` | `Model` | 320 × 200 | Más resolución (y más coste de CPU). |
+| `width`, `height` | `Main` | 320 × 200 | Más resolución (y más coste de CPU). |
 | `frameMS` | `Model` | 33 ms | Simulación más lenta. |
 | `FRAME_MS` | `View` | 16 ms | Menos refrescos por segundo (menos FPS). |
 | Puntos de control | `Palette.createPalette()` | transparente → rojo → amarillo → blanco | Cambia los colores del fuego. |
-
----
-
-## Posibles mejoras
-
-- Inicializar los deslizadores con `presenter.getConfig()` en lugar de escribir 40, 30 y 1 a mano en el `ControlPanel`.
-- Aplicar los cambios de los deslizadores al momento (con un `ChangeListener`) en lugar de con el botón Aplicar.
-- Mostrar el estado con un texto más legible ("En marcha" en vez de `EN_MARCHA`).
-- Pasar el ancho y el alto desde `Main` en lugar de fijarlos dentro de `Model`.
