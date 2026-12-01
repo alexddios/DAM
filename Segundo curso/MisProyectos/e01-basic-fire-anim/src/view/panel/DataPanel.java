@@ -1,7 +1,8 @@
-package view;
+package view.panel;
 
 import config.Config;
 import config.Estado;
+import view.estilo.Tema;
 
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
@@ -17,10 +18,11 @@ public class DataPanel extends JPanel {
     private final JLabel chispasLabel;
     private final JLabel puntosFriosLabel;
     private final JLabel enfriamientoLabel;
+    private final TitledBorder titledBorder;
 
     public DataPanel(){
         setBackground(Tema.PANEL);
-        TitledBorder titledBorder = new TitledBorder("Panel de Datos");
+        titledBorder = new TitledBorder("Panel de Datos");
         titledBorder.setTitleColor(Tema.ACENTO);
         setBorder(titledBorder);
         setLayout(new GridBagLayout());
@@ -75,5 +77,9 @@ public class DataPanel extends JPanel {
             case EN_MARCHA -> "En marcha";
             case EN_PAUSA -> "En pausa";
         };
+    }
+    public void setAcento(Color color){
+        titledBorder.setTitleColor(color);
+        repaint();
     }
 }

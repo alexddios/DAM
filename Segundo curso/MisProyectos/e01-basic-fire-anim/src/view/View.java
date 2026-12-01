@@ -1,6 +1,13 @@
 package view;
 
 import presenter.IPresenter;
+import view.estilo.Tema;
+import view.fuego.Palette;
+import view.fuego.Render;
+import view.fuego.Viewer;
+import view.panel.ControlPanel;
+import view.panel.DataPanel;
+import view.panel.DataTask;
 
 import javax.swing.*;
 import javax.swing.event.ChangeEvent;
@@ -29,9 +36,12 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
     public static final String PAUSAR = "BTN_PAUSAR";
     public static final String PARAR = "BTN_PARAR";
     public View(Palette palette) {
+
         viewer = new Viewer();
         controlPanel = new ControlPanel();
         dataPanel = new DataPanel();
+        dataPanel.setAcento(palette.getAcento());
+        controlPanel.setAcento(palette.getAcento());
 
         frame = new JFrame("Fire Animation");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

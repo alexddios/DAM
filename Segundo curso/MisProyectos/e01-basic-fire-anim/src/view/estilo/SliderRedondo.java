@@ -1,4 +1,4 @@
-package view;
+package view.estilo;
 
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicSliderUI;
@@ -7,9 +7,11 @@ import java.awt.*;
 // Dibujo propio de la barra de un JSlider: fina, redondeada y rellena hasta el tirador
 public class SliderRedondo extends BasicSliderUI {
     private static final int GROSOR_BARRA = 6;
+    private final Color color;
 
-    public SliderRedondo(JSlider slider){
+    public SliderRedondo(JSlider slider,Color color){
         super(slider);
+        this.color=color;
     }
 
     @Override
@@ -23,7 +25,7 @@ public class SliderRedondo extends BasicSliderUI {
 
         // Encima, el tramo desde el inicio hasta el centro del tirador
         int relleno = thumbRect.x + thumbRect.width / 2 - trackRect.x;
-        g.setColor(Tema.ACENTO);
+        g.setColor(color);
         g.fillRoundRect(trackRect.x, y, relleno, GROSOR_BARRA, GROSOR_BARRA, GROSOR_BARRA);
     }
 }

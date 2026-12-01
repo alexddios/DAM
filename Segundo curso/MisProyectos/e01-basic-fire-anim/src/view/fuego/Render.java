@@ -1,4 +1,4 @@
-package view;
+package view.fuego;
 
 import java.awt.image.BufferedImage;
 

@@ -1,4 +1,6 @@
-package view;
+package view.fuego;
+
+import view.estilo.Tema;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;

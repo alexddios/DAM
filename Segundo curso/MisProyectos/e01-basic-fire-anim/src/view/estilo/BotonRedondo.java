@@ -1,4 +1,4 @@
-package view;
+package view.estilo;
 
 import javax.swing.*;
 import java.awt.*;

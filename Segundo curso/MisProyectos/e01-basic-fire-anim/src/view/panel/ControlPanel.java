@@ -1,6 +1,10 @@
-package view;
+package view.panel;
 
 import config.Config;
+import view.estilo.BotonRedondo;
+import view.estilo.SliderRedondo;
+import view.estilo.Tema;
+import view.View;
 
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
@@ -19,9 +23,11 @@ public class ControlPanel extends JPanel {
     private final JSlider chispas;
     private final JSlider puntosFrios;
     private final JSlider enfriamiento;
+    private final TitledBorder titledBorder;
+
     public ControlPanel(){
         setBackground(Tema.PANEL);
-        TitledBorder titledBorder = new TitledBorder("Panel de Control");
+        titledBorder = new TitledBorder("Panel de Control");
         titledBorder.setTitleColor(Tema.ACENTO);
         setBorder(titledBorder);
         setLayout(new GridBagLayout());
@@ -42,10 +48,6 @@ public class ControlPanel extends JPanel {
         chispas = new JSlider(Config.CHISPAS_MIN,Config.CHISPAS_MAX);
         puntosFrios = new JSlider(Config.PUNTO_FRIO_MIN,Config.PUNTO_FRIO_MAX);
         enfriamiento = new JSlider(Config.ENFRIAMIENTO_MIN,Config.ENFRIAMIENTO_MAX);
-
-        estilarSlider(chispas);
-        estilarSlider(puntosFrios);
-        estilarSlider(enfriamiento);
 
         chispas.setMajorTickSpacing(10);
         puntosFrios.setMajorTickSpacing(10);
@@ -146,7 +148,14 @@ public class ControlPanel extends JPanel {
         boton.setBackground(Tema.BOTON);
     }
     // Cambia la clase que dibuja el deslizador
-    private void estilarSlider(JSlider slider){
-        slider.setUI(new SliderRedondo(slider));
+    private void estilarSlider(JSlider slider,Color color){
+        slider.setUI(new SliderRedondo(slider,color));
+    }
+    public void setAcento(Color color){
+        titledBorder.setTitleColor(color);
+        estilarSlider(chispas,color);
+        estilarSlider(puntosFrios,color);
+        estilarSlider(enfriamiento,color);
+        repaint();
     }
 }
