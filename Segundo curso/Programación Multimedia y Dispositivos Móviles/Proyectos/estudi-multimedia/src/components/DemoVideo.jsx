@@ -10,6 +10,7 @@ import { colores } from '../constants/colores';
 const VIDEO_LOCAL = require('../../assets/video.mp4'); // archivo de la app
 const VIDEO_REMOTO = 'https://media.w3.org/2010/05/sintel/trailer.mp4';
 const VIDEO_HLS = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'; // streaming
+const VIDEO_ROTO = 'https://example.invalid/no-existe.mp4'; // para probar errores
 
 export default function DemoVideo() {
   const [tiempo, setTiempo] = useState(0);   // segundo actual
@@ -60,6 +61,7 @@ export default function DemoVideo() {
         <Button title="Local" onPress={() => cambiarFuente(VIDEO_LOCAL)} />
         <Button title="Remoto" onPress={() => cambiarFuente(VIDEO_REMOTO)} />
         <Button title="HLS" onPress={() => cambiarFuente(VIDEO_HLS)} />
+        <Button title="Roto" onPress={() => cambiarFuente(VIDEO_ROTO)}/>
       </View>
 
       {/* status puede ser: idle, loading, readyToPlay o error */}
