@@ -29,8 +29,8 @@ public class SumaMatrices {
             hilos[i].start();
         }
 
-        for (int i = 0; i < hilos.length; i++) {
-            hilos[i].join();
+        for (Thread hilo : hilos) {
+            hilo.join();
         }
 
         return matrizC;
