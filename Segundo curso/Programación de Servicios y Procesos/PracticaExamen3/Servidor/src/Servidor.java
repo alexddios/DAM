@@ -5,8 +5,7 @@ public class Servidor {
     private final int PORT = 1234;
 
     public Servidor(){
-        try {
-            ServerSocket socket = new ServerSocket(PORT);
+        try (ServerSocket socket = new ServerSocket(PORT)){
             Socket cliente;
             while (true){
                 System.out.println("Esperando al cliente...");
