@@ -33,6 +33,10 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
     // Milisegundos de espera entre repintados
     private final int FRAME_MS = 16;
 
+    // Aviso para redibujar aunque los pasos no cambien (al cambiar de paleta)
+    // volatile: la escribe el hilo de Swing y la lee el hilo de repintado
+    private volatile boolean repintar;
+
     public View(List<Palette> palettes) {
 
         viewer = new Viewer();
@@ -112,8 +116,15 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
         int contadorFrames = 0;
         long inicioSegundo = System.currentTimeMillis();
         int fps = 0;
+        int ultimosPasosDibujados = -1;
         while (true) {
-            viewer.setImage(render.getImage(presenter.getTemperatures()));
+            int pasoActual = presenter.getPasos();
+            if (pasoActual != ultimosPasosDibujados || repintar) {
+                // Se baja antes de dibujar, para no perder un aviso que llegue mientras tanto
+                repintar = false;
+                viewer.setImage(render.getImage(presenter.getTemperatures()));
+                ultimosPasosDibujados = pasoActual;
+            }
             contadorFrames++;
             long ahora = System.currentTimeMillis();
             if (ahora - inicioSegundo >= 1000) {
@@ -144,6 +155,7 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
             // El color es solo visual, así que no pasa por el presentador
             case PALETA -> {
                 render.setPalette(controlPanel.getPalette());
+                repintar = true;
                 controlPanel.setAcento(controlPanel.getPalette().getAcento());
                 dataPanel.setAcento(controlPanel.getPalette().getAcento());
             }
