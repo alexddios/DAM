@@ -5,7 +5,6 @@ import view.estilo.BotonRedondo;
 import view.estilo.ComboOscuro;
 import view.estilo.SliderRedondo;
 import view.estilo.Tema;
-import view.View;
 import view.fuego.Palette;
 
 import javax.swing.*;
@@ -130,10 +129,10 @@ public class ControlPanel extends JPanel {
 
     public void setActionListener(ActionListener listener) {
         // 1. Etiquetar cada botón con su comando, para que el listener sepa cuál se pulsó
-        iniciar.setActionCommand(View.INICIAR);
-        pausar.setActionCommand(View.PAUSAR);
-        parar.setActionCommand(View.PARAR);
-        paletteJComboBox.setActionCommand(View.PALETA);
+        iniciar.setActionCommand(Acciones.INICIAR);
+        pausar.setActionCommand(Acciones.PAUSAR);
+        parar.setActionCommand(Acciones.PARAR);
+        paletteJComboBox.setActionCommand(Acciones.PALETA);
 
         // 2. El mismo listener escucha a los botones y al selector de paleta
         iniciar.addActionListener(listener);

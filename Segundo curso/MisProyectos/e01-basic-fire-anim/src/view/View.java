@@ -17,6 +17,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
 
+import static view.panel.Acciones.*;
+
 // Ventana principal: monta los paneles y el Viewer, escucha los controles y avisa al Presenter
 public class View implements IView, Runnable, ActionListener, ChangeListener {
     private final ControlPanel controlPanel;
@@ -30,13 +32,6 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
 
     // Milisegundos de espera entre repintados
     private final int FRAME_MS = 16;
-
-    
-    // actionCommand de los botones y del selector de paleta
-    public static final String INICIAR = "BTN_INICIAR";
-    public static final String PAUSAR = "BTN_PAUSAR";
-    public static final String PARAR = "BTN_PARAR";
-    public static final String PALETA = "DSP_PALETA";
 
     public View(List<Palette> palettes) {
 
@@ -147,7 +142,7 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
             case PAUSAR -> presenter.pausar();
             case PARAR -> presenter.parar();
             // El color es solo visual, así que no pasa por el presentador
-            case PALETA ->{
+            case PALETA -> {
                 render.setPalette(controlPanel.getPalette());
                 controlPanel.setAcento(controlPanel.getPalette().getAcento());
                 dataPanel.setAcento(controlPanel.getPalette().getAcento());
