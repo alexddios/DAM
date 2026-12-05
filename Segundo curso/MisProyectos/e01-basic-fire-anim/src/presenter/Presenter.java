@@ -76,15 +76,15 @@ public class Presenter implements IPresenter{
     // Devuelve el mensaje del primer error, o null si todo es correcto
     private String validar(Config c){
         if (c.chispas() < Config.CHISPAS_MIN || c.chispas()> Config.CHISPAS_MAX){
-            return String.format("Las chispas no pueden ser menor a %d o mayor a %d",
+            return String.format("Las chispas no pueden ser menor que %d o mayor que %d",
                     Config.CHISPAS_MIN,Config.CHISPAS_MAX);
         }
         if (c.puntosFrios() < Config.PUNTO_FRIO_MIN || c.puntosFrios() > Config.PUNTO_FRIO_MAX){
-            return String.format("Los puntos fríos no pueden ser menor a %d o mayor a %d",
+            return String.format("Los puntos fríos no pueden ser menor que %d o mayor que %d",
                     Config.PUNTO_FRIO_MIN,Config.PUNTO_FRIO_MAX);
         }
         if (c.enfriamiento() < Config.ENFRIAMIENTO_MIN || c.enfriamiento()>Config.ENFRIAMIENTO_MAX){
-            return String.format("El enfriamiento no puede ser menor a %d o mayor a %d",
+            return String.format("El enfriamiento no puede ser menor que %d o mayor que %d",
                     Config.ENFRIAMIENTO_MIN,Config.ENFRIAMIENTO_MAX);
         }
         return null;

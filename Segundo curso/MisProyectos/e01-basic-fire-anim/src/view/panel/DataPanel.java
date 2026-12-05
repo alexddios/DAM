@@ -67,7 +67,7 @@ public class DataPanel extends JPanel {
         pasosLabel.setText(String.valueOf(pasos));
         fpsLabel.setText(String.valueOf(fps));
         chispasLabel.setText(String.format("%d%%",config.chispas()));
-        puntosFriosLabel.setText(String.valueOf(config.puntosFrios()));
+        puntosFriosLabel.setText(String.format("%d%%",config.puntosFrios()));
         enfriamientoLabel.setText(String.valueOf(config.enfriamiento()));
     }
     // Texto legible de cada estado
