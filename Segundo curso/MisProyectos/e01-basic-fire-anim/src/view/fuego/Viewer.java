@@ -8,6 +8,7 @@ import java.awt.image.BufferedImage;
 // El Viewer es el canvas: recibe la imagen desde el hilo de la View y la pinta
 public class Viewer extends Canvas{
     private volatile BufferedImage image;
+    private BufferedImage buffer;
 
     public void setImage(BufferedImage image){
         this.image=image;
@@ -20,7 +21,9 @@ public class Viewer extends Canvas{
         BufferedImage current = image;
         if (current == null || getWidth() == 0 || getHeight()==0) return;
 
-        BufferedImage buffer = new BufferedImage(getWidth(),getHeight(),BufferedImage.TYPE_INT_ARGB);
+        if (buffer==null || buffer.getWidth() != getWidth() || buffer.getHeight()!= getHeight()) {
+            buffer = new BufferedImage(getWidth(),getHeight(),BufferedImage.TYPE_INT_ARGB);
+        }
         Graphics gb = buffer.getGraphics();
 
         gb.setColor(Tema.FONDO_FUEGO);
