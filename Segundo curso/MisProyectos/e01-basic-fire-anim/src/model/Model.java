@@ -30,9 +30,11 @@ public class Model implements IModel, Runnable {
     @Override
     public void run() {
         while (true) {
-            if (estado == Estado.EN_MARCHA) {
-                update();
-                pasos++;
+            synchronized (fire) {
+                if (estado == Estado.EN_MARCHA) {
+                    update();
+                    pasos++;
+                }
             }
             try {
                 Thread.sleep(frameMS);
@@ -78,11 +80,12 @@ public class Model implements IModel, Runnable {
     // Detiene la simulación, apaga el fuego y reinicia el contador
     @Override
     public void parar() {
-        estado = Estado.PARADO;
         synchronized (fire) {
+            estado = Estado.PARADO;
             fire.restartTemperatures();
+            pasos = 0;
         }
-        pasos = 0;
+
     }
 
     @Override
