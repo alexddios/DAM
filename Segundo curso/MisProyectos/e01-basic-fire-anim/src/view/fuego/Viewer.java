@@ -25,7 +25,8 @@ public class Viewer extends Canvas{
             buffer = new BufferedImage(getWidth(),getHeight(),BufferedImage.TYPE_INT_ARGB);
         }
         Graphics gb = buffer.getGraphics();
-        double escala = Math.min((double) getWidth()/image.getWidth(),(double) getHeight()/image.getHeight());
+        // max en vez de min: la imagen llena todo el canvas y lo que sobra se recorta (sin barras)
+        double escala = Math.max((double) getWidth()/current.getWidth(),(double) getHeight()/current.getHeight());
         double ancho = current.getWidth() * escala;
         double alto = current.getHeight() * escala;
         double margenIzq = (getWidth() - ancho) / 2;

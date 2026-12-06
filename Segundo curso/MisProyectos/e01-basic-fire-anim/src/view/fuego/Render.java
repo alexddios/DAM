@@ -13,11 +13,12 @@ public class Render {
     }
 
     public BufferedImage getImage(int[][] temperatures) {
+        int altura = temperatures.length-3;
 
-        if (image == null || image.getWidth() != temperatures[0].length || image.getHeight() != temperatures.length) {
-            image = new BufferedImage(temperatures[0].length, temperatures.length, BufferedImage.TYPE_INT_ARGB);
+        if (image == null || image.getWidth() != temperatures[0].length || image.getHeight() != altura) {
+            image = new BufferedImage(temperatures[0].length, altura, BufferedImage.TYPE_INT_ARGB);
         }
-        for (int y = 0; y < temperatures.length; y++) {
+        for (int y = 0; y < altura; y++) {
             for (int x = 0; x < temperatures[0].length; x++) {
                 image.setRGB(x, y, palette.color(temperatures[y][x]));
             }
