@@ -117,4 +117,14 @@ public class Model implements IModel, Runnable {
         }
     }
 
+    @Override
+    public int getWidth() {
+        return fire.getWidth();
+    }
+
+    @Override
+    public int getHeight() {
+        return fire.getHeight();
+    }
+
 }

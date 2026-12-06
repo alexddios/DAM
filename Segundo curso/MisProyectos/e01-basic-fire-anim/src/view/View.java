@@ -91,10 +91,8 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
 
     @Override
     public void start() {
-        int[][] temperatures = presenter.getTemperatures();
-
         // Las primeras temperaturas dan el tamaño del canvas
-        viewer.setPreferredSize(new Dimension(temperatures[0].length, temperatures.length));
+        viewer.setPreferredSize(new Dimension(presenter.getWidth(), presenter.getHeight()));
         // Ajusta la ventana a sus componentes y la muestra
         frame.pack();
         frame.setVisible(true);

@@ -15,4 +15,6 @@ public interface IModel {
     int getPasos();
     void aplicarConfig(Config config);
     Config getConfig();
+    int getWidth();
+    int getHeight();
 }

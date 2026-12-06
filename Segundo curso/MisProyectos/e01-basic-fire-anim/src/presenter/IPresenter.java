@@ -14,4 +14,6 @@ public interface IPresenter {
     Estado getEstado();
     int getPasos();
     Config getConfig();
+    int getWidth();
+    int getHeight();
 }

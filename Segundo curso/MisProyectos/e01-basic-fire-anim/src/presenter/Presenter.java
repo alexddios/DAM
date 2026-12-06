@@ -73,6 +73,16 @@ public class Presenter implements IPresenter{
         return model.getConfig();
     }
 
+    @Override
+    public int getWidth() {
+        return model.getWidth();
+    }
+
+    @Override
+    public int getHeight() {
+        return model.getHeight();
+    }
+
     // Devuelve el mensaje del primer error, o null si todo es correcto
     private String validar(Config c){
         if (c.chispas() < Config.CHISPAS_MIN || c.chispas()> Config.CHISPAS_MAX){
