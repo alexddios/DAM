@@ -25,12 +25,16 @@ public class Viewer extends Canvas{
             buffer = new BufferedImage(getWidth(),getHeight(),BufferedImage.TYPE_INT_ARGB);
         }
         Graphics gb = buffer.getGraphics();
+        double escala = Math.min((double) getWidth()/image.getWidth(),(double) getHeight()/image.getHeight());
+        double ancho = current.getWidth() * escala;
+        double alto = current.getHeight() * escala;
+        double margenIzq = (getWidth() - ancho) / 2;
+        double margenSup = (getHeight() - alto) / 2;
 
         gb.setColor(Tema.FONDO_FUEGO);
         gb.fillRect(0,0,getWidth(),getHeight());
 
-        gb.drawImage(current,0,0,getWidth(),getHeight(),null);
-
+        gb.drawImage(current,(int) margenIzq,(int) margenSup,(int) ancho,(int) alto, null);
         gb.dispose();
 
         g.drawImage(buffer, 0, 0, null);
