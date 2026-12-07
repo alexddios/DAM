@@ -82,6 +82,17 @@ public class Fire {
         this.cooling = config.enfriamiento();
     }
 
+    public void encender(int x, int y) {
+        int radio = 3;
+        for (int fila = y-radio; fila <= y+radio; fila++) {
+            for (int col = x-radio; col <= x+radio; col++) {
+                if (fila >= 0 && col >= 0 && fila<height && col < width) {
+                    temperatures[fila][col] = 255;
+                }
+            }
+        }
+    }
+
     public int getSparksPercentage() {
         return sparksPercentage;
     }

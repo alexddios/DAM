@@ -14,15 +14,13 @@ import javax.swing.*;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.KeyEvent;
+import java.awt.event.*;
 import java.util.List;
 
 import static view.panel.Acciones.*;
 
 // Ventana principal: monta los paneles y el Viewer, escucha los controles y avisa al Presenter
-public class View implements IView, Runnable, ActionListener, ChangeListener {
+public class View extends MouseAdapter implements IView, Runnable, ActionListener, ChangeListener {
     private final ControlPanel controlPanel;
     private final DataPanel dataPanel;
     private IPresenter presenter;
@@ -84,13 +82,13 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
         frame.getRootPane().registerKeyboardAction(
                 this,
                 PARAR,
-                KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE,0),
+                KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
                 JComponent.WHEN_IN_FOCUSED_WINDOW
         );
         frame.getRootPane().registerKeyboardAction(
                 this,
                 ALTERNAR,
-                KeyStroke.getKeyStroke(KeyEvent.VK_SPACE,0),
+                KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0),
                 JComponent.WHEN_IN_FOCUSED_WINDOW
         );
     }
@@ -102,6 +100,8 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
         controlPanel.setActionListener(this);
         controlPanel.setConfig(this.presenter.getConfig());
         controlPanel.setChangeListener(this);
+        viewer.addMouseListener(this);
+        viewer.addMouseMotionListener(this);
     }
 
     @Override
@@ -174,20 +174,23 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
             }
             case ALTERNAR -> alternarMarcha();
             case COLOR -> aplicarColor((JButton) e.getSource());
+            case PINTAR -> cambiarModo();
         }
     }
+
     private void aplicarColor(JButton boton) {
         Color color = boton.getBackground();
         Palette nueva = Palette.crear(color.darker(), color, Color.WHITE, color, "Personalizada");
         render.setPalette(nueva);
-        repintar =true;
+        repintar = true;
         controlPanel.setAcento(nueva.getAcento());
         dataPanel.setAcento(nueva.getAcento());
     }
-    private void alternarMarcha(){
-        if (presenter.getEstado() == Estado.EN_MARCHA){
+
+    private void alternarMarcha() {
+        if (presenter.getEstado() == Estado.EN_MARCHA) {
             presenter.pausar();
-        }else{
+        } else {
             presenter.iniciar();
         }
     }
@@ -196,5 +199,31 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
     @Override
     public void stateChanged(ChangeEvent e) {
         presenter.aplicarConfig(controlPanel.getConfig());
+    }
+
+    @Override
+    public void mousePressed(MouseEvent e) {
+        prender(e);
+    }
+
+    @Override
+    public void mouseDragged(MouseEvent e) {
+        prender(e);
+    }
+
+    private void prender(MouseEvent e) {
+        if (!controlPanel.isModoPintar()) {
+            return;      // salir sin hacer nada
+        }
+        presenter.encender(viewer.celdaX(e.getX()), viewer.celdaY(e.getY()));
+        repintar=true;
+    }
+    private void cambiarModo() {
+        if (controlPanel.isModoPintar()) {
+            presenter.parar();
+        } else {
+            presenter.iniciar();
+        }
+        repintar =true;
     }
 }

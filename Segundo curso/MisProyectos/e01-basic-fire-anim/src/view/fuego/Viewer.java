@@ -9,6 +9,9 @@ import java.awt.image.BufferedImage;
 public class Viewer extends Canvas{
     private volatile BufferedImage image;
     private BufferedImage buffer;
+    private double escala;
+    private double margenIzq;
+    private double margenSup;
 
     public void setImage(BufferedImage image){
         this.image=image;
@@ -26,11 +29,11 @@ public class Viewer extends Canvas{
         }
         Graphics gb = buffer.getGraphics();
         // max en vez de min: la imagen llena todo el canvas y lo que sobra se recorta (sin barras)
-        double escala = Math.max((double) getWidth()/current.getWidth(),(double) getHeight()/current.getHeight());
+        escala = Math.max((double) getWidth()/current.getWidth(),(double) getHeight()/current.getHeight());
         double ancho = current.getWidth() * escala;
         double alto = current.getHeight() * escala;
-        double margenIzq = (getWidth() - ancho) / 2;
-        double margenSup = (getHeight() - alto) / 2;
+        margenIzq = (getWidth() - ancho) / 2;
+        margenSup = (getHeight() - alto) / 2;
 
         gb.setColor(Tema.FONDO_FUEGO);
         gb.fillRect(0,0,getWidth(),getHeight());
@@ -39,6 +42,13 @@ public class Viewer extends Canvas{
         gb.dispose();
 
         g.drawImage(buffer, 0, 0, null);
+    }
+    public int celdaX(int pixelX) {
+        return (int) ((pixelX-margenIzq)/escala);    // los dos pasos del ejemplo
+    }
+
+    public int celdaY(int pixelY) {
+        return (int) ((pixelY-margenSup)/escala);
     }
 
     // Evita que AWT borre el fondo antes de repintar (parpadeo)

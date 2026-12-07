@@ -31,6 +31,7 @@ public class ControlPanel extends JPanel {
     private final JComboBox<Palette> paletteJComboBox;
     private final ComboOscuro comboUI;
     private final List<JButton> colores = new ArrayList<>();
+    private final JCheckBox modoPintar;
 
     public ControlPanel(List<Palette> palettes){
         setBackground(Tema.PANEL);
@@ -77,7 +78,7 @@ public class ControlPanel extends JPanel {
         puntosFrios.setPreferredSize(new Dimension(300,puntosFrios.getPreferredSize().height));
 
         addFila("Chispas (%)",chispas);
-        addFila("Puntos fríos",puntosFrios);
+        addFila("Puntos fríos (%)",puntosFrios);
         addFila("Enfriamiento",enfriamiento);
         addFila("Velocidad",velocidad);
 
@@ -103,6 +104,10 @@ public class ControlPanel extends JPanel {
         estilarCombo();
 
         paletteJComboBox.setFocusable(false);
+
+        modoPintar = new JCheckBox();
+        modoPintar.setFocusable(false);
+        addFila("Modo pintar",modoPintar);
     }
     // Coloca los tres botones en línea dentro de su propio panel
     private void addBotones() {
@@ -154,6 +159,7 @@ public class ControlPanel extends JPanel {
         pausar.setActionCommand(Acciones.PAUSAR);
         parar.setActionCommand(Acciones.PARAR);
         paletteJComboBox.setActionCommand(Acciones.PALETA);
+        modoPintar.setActionCommand(Acciones.PINTAR);
 
         // 2. El mismo listener escucha a los botones y al selector de paleta
         iniciar.addActionListener(listener);
@@ -164,6 +170,7 @@ public class ControlPanel extends JPanel {
             boton.setActionCommand(Acciones.COLOR);
             boton.addActionListener(listener);
         }
+        modoPintar.addActionListener(listener);
     }
 
     // Registra el listener en todos los deslizadores
@@ -209,6 +216,9 @@ public class ControlPanel extends JPanel {
         estilarSlider(enfriamiento,color);
         estilarSlider(velocidad,color);
         repaint();
+    }
+    public boolean isModoPintar() {
+        return modoPintar.isSelected();
     }
     // Paleta elegida en el selector
     public Palette getPalette(){

@@ -17,4 +17,5 @@ public interface IModel {
     Config getConfig();
     int getWidth();
     int getHeight();
+    void encender(int x, int y);
 }

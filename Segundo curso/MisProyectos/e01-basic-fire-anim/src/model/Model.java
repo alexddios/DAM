@@ -129,4 +129,11 @@ public class Model implements IModel, Runnable {
         return fire.getHeight();
     }
 
+    @Override
+    public void encender(int x, int y) {
+        synchronized (fire){
+            fire.encender(x,y);
+        }
+    }
+
 }

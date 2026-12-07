@@ -16,4 +16,5 @@ public interface IPresenter {
     Config getConfig();
     int getWidth();
     int getHeight();
+    void encender(int x, int y);
 }
