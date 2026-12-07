@@ -11,6 +11,7 @@ public class BotonRedondo extends JButton {
         setContentAreaFilled(false);
         setBorderPainted(false);
         setFocusPainted(false);
+        setFocusable(false);
     }
     @Override
     protected void paintComponent(Graphics g) {

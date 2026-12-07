@@ -6,4 +6,5 @@ public final class Acciones {
     public static final String PAUSAR = "BTN_PAUSAR";
     public static final String PARAR = "BTN_PARAR";
     public static final String PALETA = "DSP_PALETA";
+    public static final String ALTERNAR = "ALTERNAR";
 }

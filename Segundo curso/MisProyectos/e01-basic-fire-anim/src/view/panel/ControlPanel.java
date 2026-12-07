@@ -88,6 +88,8 @@ public class ControlPanel extends JPanel {
         // Después de addFila, que también cambia el color de fondo
         comboUI = new ComboOscuro();
         estilarCombo();
+
+        paletteJComboBox.setFocusable(false);
     }
     // Coloca los tres botones en línea dentro de su propio panel
     private void addBotones() {
