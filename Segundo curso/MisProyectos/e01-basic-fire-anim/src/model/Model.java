@@ -6,8 +6,8 @@ import config.Estado;
 // Guarda el estado y los pasos, y mueve la simulación en su propio hilo
 public class Model implements IModel, Runnable {
 
-    // Pasos de la simulación por segundo
-    private volatile int velocidad = 30;
+    // Milisegundos de espera entre pasos
+    private final int frameMS = 33;
 
     private volatile Estado estado;
     private volatile int pasos;
@@ -37,7 +37,7 @@ public class Model implements IModel, Runnable {
                 }
             }
             try {
-                Thread.sleep(1000/velocidad);
+                Thread.sleep(frameMS);
             } catch (InterruptedException e) {
                 return;
             }
@@ -103,18 +103,16 @@ public class Model implements IModel, Runnable {
         synchronized (fire) {
             fire.setAtributos(config);
         }
-        velocidad = config.velocidad();
     }
 
-    // Lee los valores del fuego dentro del mismo bloqueo para que no se mezclen
+    // Lee los tres valores dentro del mismo bloqueo para que no se mezclen
     @Override
     public Config getConfig() {
         synchronized (fire) {
             return new Config(
                     fire.getSparksPercentage(),
                     fire.getCoolPointsPercentage(),
-                    fire.getCooling(),
-                    velocidad
+                    fire.getCooling()
             );
         }
     }
