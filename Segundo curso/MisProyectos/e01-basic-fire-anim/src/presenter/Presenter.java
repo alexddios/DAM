@@ -97,6 +97,10 @@ public class Presenter implements IPresenter{
             return String.format("El enfriamiento no puede ser menor que %d o mayor que %d",
                     Config.ENFRIAMIENTO_MIN,Config.ENFRIAMIENTO_MAX);
         }
+        if (c.velocidad() < Config.VELOCIDAD_MIN || c.velocidad() >Config.VELOCIDAD_MAX){
+            return String.format("La velocidad no puede ser menor que %d o mayor que %d",
+                    Config.VELOCIDAD_MIN,Config.VELOCIDAD_MAX);
+        }
         return null;
     }
 }

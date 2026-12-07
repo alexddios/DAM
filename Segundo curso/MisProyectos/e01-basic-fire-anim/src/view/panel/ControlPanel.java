@@ -25,6 +25,7 @@ public class ControlPanel extends JPanel {
     private final JSlider chispas;
     private final JSlider puntosFrios;
     private final JSlider enfriamiento;
+    private final JSlider velocidad;
     private final TitledBorder titledBorder;
     private final JComboBox<Palette> paletteJComboBox;
     private final ComboOscuro comboUI;
@@ -52,18 +53,22 @@ public class ControlPanel extends JPanel {
         chispas = new JSlider(Config.CHISPAS_MIN,Config.CHISPAS_MAX);
         puntosFrios = new JSlider(Config.PUNTO_FRIO_MIN,Config.PUNTO_FRIO_MAX);
         enfriamiento = new JSlider(Config.ENFRIAMIENTO_MIN,Config.ENFRIAMIENTO_MAX);
+        velocidad = new JSlider(Config.VELOCIDAD_MIN,Config.VELOCIDAD_MAX);
 
         chispas.setMajorTickSpacing(10);
         puntosFrios.setMajorTickSpacing(10);
         enfriamiento.setMajorTickSpacing(2);
+        velocidad.setMajorTickSpacing(33);
 
         chispas.setPaintTicks(true);
         puntosFrios.setPaintTicks(true);
         enfriamiento.setPaintTicks(true);
+        velocidad.setPaintTicks(true);
 
         chispas.setPaintLabels(true);
         puntosFrios.setPaintLabels(true);
         enfriamiento.setPaintLabels(true);
+        velocidad.setPaintLabels(true);
 
         // Más anchos para que los números no queden juntos (la altura no cambia)
         chispas.setPreferredSize(new Dimension(300,chispas.getPreferredSize().height));
@@ -72,6 +77,7 @@ public class ControlPanel extends JPanel {
         addFila("Chispas (%)",chispas);
         addFila("Puntos fríos",puntosFrios);
         addFila("Enfriamiento",enfriamiento);
+        addFila("Velocidad",velocidad);
 
         // Selector de paleta: cada opción muestra el toString() de la Palette
         paletteJComboBox = new JComboBox<>();
@@ -141,15 +147,16 @@ public class ControlPanel extends JPanel {
         paletteJComboBox.addActionListener(listener);
     }
 
-    // Registra el listener en los tres deslizadores
+    // Registra el listener en todos los deslizadores
     public void setChangeListener(ChangeListener listener){
         chispas.addChangeListener(listener);
         puntosFrios.addChangeListener(listener);
         enfriamiento.addChangeListener(listener);
+        velocidad.addChangeListener(listener);
     }
     // Lee los valores actuales de los deslizadores
     public Config getConfig(){
-        return new Config(chispas.getValue(),puntosFrios.getValue(),enfriamiento.getValue());
+        return new Config(chispas.getValue(),puntosFrios.getValue(),enfriamiento.getValue(),velocidad.getValue());
     }
 
     // Coloca los deslizadores en los valores indicados
@@ -157,6 +164,7 @@ public class ControlPanel extends JPanel {
         chispas.setValue(config.chispas());
         puntosFrios.setValue(config.puntosFrios());
         enfriamiento.setValue(config.enfriamiento());
+        velocidad.setValue(config.velocidad());
     }
     // Colores del tema para un botón
     private void estilarBoton(JButton boton){
@@ -180,6 +188,7 @@ public class ControlPanel extends JPanel {
         estilarSlider(chispas,color);
         estilarSlider(puntosFrios,color);
         estilarSlider(enfriamiento,color);
+        estilarSlider(velocidad,color);
         repaint();
     }
     // Paleta elegida en el selector
