@@ -12,6 +12,7 @@ import javax.swing.border.TitledBorder;
 import javax.swing.event.ChangeListener;
 import java.awt.*;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
 import java.util.List;
 
 // Panel con los botones de la animación, los deslizadores de los parámetros y el selector de paleta
@@ -29,6 +30,7 @@ public class ControlPanel extends JPanel {
     private final TitledBorder titledBorder;
     private final JComboBox<Palette> paletteJComboBox;
     private final ComboOscuro comboUI;
+    private final List<JButton> colores = new ArrayList<>();
 
     public ControlPanel(List<Palette> palettes){
         setBackground(Tema.PANEL);
@@ -85,6 +87,17 @@ public class ControlPanel extends JPanel {
             paletteJComboBox.addItem(p);
         }
         addFila("Paleta",paletteJComboBox);
+
+        JPanel rejilla = new JPanel(new GridLayout(2, 8, 4, 4));   // 2 filas, 8 columnas, 4 px de hueco
+        for (int i = 0; i < 16; i++) {
+            JButton boton = new BotonRedondo("");
+            boton.setPreferredSize(new Dimension(32, 32));
+            boton.setBackground(Color.getHSBColor(i/16f, 1f, 1f));
+            colores.add(boton);
+            rejilla.add(boton);
+        }
+        addFila("Colores", rejilla);
+
         // Después de addFila, que también cambia el color de fondo
         comboUI = new ComboOscuro();
         estilarCombo();
@@ -147,6 +160,10 @@ public class ControlPanel extends JPanel {
         pausar.addActionListener(listener);
         parar.addActionListener(listener);
         paletteJComboBox.addActionListener(listener);
+        for (JButton boton : colores){
+            boton.setActionCommand(Acciones.COLOR);
+            boton.addActionListener(listener);
+        }
     }
 
     // Registra el listener en todos los deslizadores

@@ -44,6 +44,17 @@ public class Palette {
         return (int) Math.round(v1 + (v2-v1) * ratio);
     }
 
+    public static Palette crear(Color bajo, Color medio, Color alto,
+                                Color acento, String nombre) {
+        List<ColorTargetDTO> targets = new ArrayList<>();
+        targets.add(new ColorTargetDTO(0,0,0,0,0));
+        targets.add(new ColorTargetDTO(20, 255, bajo.getRed(), bajo.getGreen(), bajo.getBlue()));
+        targets.add(new ColorTargetDTO(80, 255, medio.getRed(), medio.getGreen(), medio.getBlue()));
+        targets.add(new ColorTargetDTO(255, 255, alto.getRed(), alto.getGreen(), alto.getBlue()));
+
+        return new Palette(targets,acento,nombre);
+    }
+
     // Paleta del fuego clásico
     public static  Palette createPaletteClasica(){
         List<ColorTargetDTO> targets = new ArrayList<>();

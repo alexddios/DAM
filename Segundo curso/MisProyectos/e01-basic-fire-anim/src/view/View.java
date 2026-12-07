@@ -173,7 +173,16 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
                 dataPanel.setAcento(controlPanel.getPalette().getAcento());
             }
             case ALTERNAR -> alternarMarcha();
+            case COLOR -> aplicarColor((JButton) e.getSource());
         }
+    }
+    private void aplicarColor(JButton boton) {
+        Color color = boton.getBackground();
+        Palette nueva = Palette.crear(color.darker(), color, Color.WHITE, color, "Personalizada");
+        render.setPalette(nueva);
+        repintar =true;
+        controlPanel.setAcento(nueva.getAcento());
+        dataPanel.setAcento(nueva.getAcento());
     }
     private void alternarMarcha(){
         if (presenter.getEstado() == Estado.EN_MARCHA){
