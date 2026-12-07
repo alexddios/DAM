@@ -18,6 +18,7 @@ public class DataPanel extends JPanel {
     private final JLabel chispasLabel;
     private final JLabel puntosFriosLabel;
     private final JLabel enfriamientoLabel;
+    private final JLabel velocidadLabel;
     private final TitledBorder titledBorder;
 
     public DataPanel(){
@@ -34,12 +35,14 @@ public class DataPanel extends JPanel {
         chispasLabel = new JLabel();
         puntosFriosLabel = new JLabel();
         enfriamientoLabel = new JLabel();
+        velocidadLabel = new JLabel();
         addFila("Estado: ", estadoLabel);
         addFila("Pasos: ", pasosLabel);
         addFila("FPS: ", fpsLabel);
         addFila("Chispas: ", chispasLabel);
         addFila("Puntos fríos: ", puntosFriosLabel);
         addFila("Enfriamiento: ", enfriamientoLabel);
+        addFila("Velocidad: ", velocidadLabel);
 
     }
     // Añade una fila con el nombre del dato y la etiqueta de su valor
@@ -69,6 +72,7 @@ public class DataPanel extends JPanel {
         chispasLabel.setText(String.format("%d%%",config.chispas()));
         puntosFriosLabel.setText(String.format("%d%%",config.puntosFrios()));
         enfriamientoLabel.setText(String.valueOf(config.enfriamiento()));
+        velocidadLabel.setText(String.valueOf(config.velocidad()));
     }
     // Texto legible de cada estado
     private String nombreEstado(Estado estado){

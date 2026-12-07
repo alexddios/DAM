@@ -160,7 +160,7 @@ public class View implements IView, Runnable, ActionListener, ChangeListener {
         }
     }
 
-    // Deslizadores: cualquiera de los tres aplica la configuración completa
+    // Deslizadores: cualquiera de ellos aplica la configuración completa
     @Override
     public void stateChanged(ChangeEvent e) {
         presenter.aplicarConfig(controlPanel.getConfig());
