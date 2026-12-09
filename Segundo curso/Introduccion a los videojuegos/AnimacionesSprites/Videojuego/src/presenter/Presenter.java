@@ -13,17 +13,6 @@ import java.util.List;
  * y se los pasa a la vista como DinamicObjectDTO; la vista es quien tiene las imágenes y pinta.
  */
 public class Presenter implements IPresenter{
-    // Estado inicial del objeto
-    private static final double VX = 0;        // velocidad inicial en x, en píxeles por segundo
-    private static final double VY = 0;        // velocidad inicial en y, en píxeles por segundo
-    private static final double ANGULO = 90;   // ángulo inicial en grados (0 = derecha, 90 = abajo)
-    private static final double THRUST = 200;   // empuje del motor mientras se pulsa ↑, en píxeles por segundo al cuadrado
-
-    private static final int SIZE = 50;        // tamaño de la nave en pantalla: lado del cuadrado, en píxeles
-
-    // Giro: grados por segundo a los que gira el objeto (positivo = derecha, negativo = izquierda)
-    private static final double GIRO = 180;
-
     private final IModel model;
     private final IView view;
 
@@ -40,7 +29,7 @@ public class Presenter implements IPresenter{
         view.setPresenter(this);
 
         // Objeto: también antes de mostrar la vista, porque su hilo ya lo pide
-        model.crearDinamicObject(VX, VY, ANGULO, SIZE);
+        model.crearDinamicObject(Constantes.VX, Constantes.VY, Constantes.ANGULO, Constantes.SIZE);
 
         // Naves que vuelan solas: id de imagen, x, y, velocidad x, velocidad y
         model.crearAnimacion("Nave 1",777,255,80,90);
@@ -82,13 +71,13 @@ public class Presenter implements IPresenter{
     /** Gira a la izquierda: velocidad angular negativa. */
     @Override
     public void girarIzquierda() {
-        model.getDinamicObject().girar(-GIRO);
+        model.getDinamicObject().girar(-Constantes.GIRO);
     }
 
     /** Gira a la derecha: velocidad angular positiva. */
     @Override
     public void girarDerecha() {
-        model.getDinamicObject().girar(GIRO);
+        model.getDinamicObject().girar(Constantes.GIRO);
     }
 
     /** Deja de girar: velocidad angular 0. */
@@ -97,10 +86,10 @@ public class Presenter implements IPresenter{
         model.getDinamicObject().girar(0);
     }
 
-    /** Enciende el motor con el empuje THRUST. */
+    /** Enciende el motor con el empuje Constantes.THRUST. */
     @Override
     public void encenderMotor() {
-        model.getDinamicObject().empujar(THRUST);
+        model.getDinamicObject().empujar(Constantes.THRUST);
     }
 
     /** Apaga el motor: empuje 0. La velocidad que ya tiene el objeto se mantiene. */
