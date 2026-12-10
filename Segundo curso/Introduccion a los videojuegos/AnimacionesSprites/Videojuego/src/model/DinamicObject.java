@@ -31,24 +31,32 @@ public class DinamicObject implements Runnable {
     private final int anchoMundo;
     private final int altoMundo;
 
+    // Segundos que vive el objeto desde que arranca; al pasar ese tiempo se para solo. 0 = vive para siempre.
+    private final double vida;
+    // volatile: lo escribe start() y lo lee el hilo del objeto. Hora (System.nanoTime) a la que arrancó.
+    private volatile long inicio;
+
     /**
      * @param x,y   posición inicial en píxeles
      * @param vx,vy velocidad inicial en píxeles por segundo
      * @param angle ángulo inicial en grados
      * @param size  lado del cuadrado que ocupa el objeto, en píxeles
+     * @param vida  segundos que vive desde que arranca (0 = vive para siempre)
      * El motor empieza apagado y no gira: lo cambian empujar() y girar().
      */
-    public DinamicObject(String idImagen, double x, double y, double vx, double vy, double angle, int size, int anchoMundo, int altoMundo) {
+    public DinamicObject(String idImagen, double x, double y, double vx, double vy, double angle, int size, int anchoMundo, int altoMundo,double vida) {
         this.size = size;
         this.idImagen = idImagen;
         this.datos = new DatosDinamicObject(System.nanoTime(), x, y, vx, vy, 0, 0, angle);   // accX y accY empiezan en 0: se calculan en cada paso
         this.anchoMundo = anchoMundo;
         this.altoMundo = altoMundo;
         this.running = false;
+        this.vida = vida;
     }
 
     /** Arranca el hilo. Si ya está en marcha no hace nada (evita crear dos hilos). */
     public void start() {
+        inicio = System.nanoTime();
         if (!running) {
             running = true;
             // El reloj empieza ahora: si estuvo parado, el dt del primer paso no cuenta todo el tiempo de la pausa
@@ -58,7 +66,7 @@ public class DinamicObject implements Runnable {
         }
     }
 
-    /** Para el hilo; el objeto se queda donde está y Iniciar lo reanuda. */
+    /** Para el hilo; el objeto se queda donde está; start() lo reanuda. */
     public void stop() {
         running = false;
     }
@@ -67,6 +75,9 @@ public class DinamicObject implements Runnable {
     public void run() {
         while (running) {
             datos = integrar(datos);
+            if (vida != 0 && (System.nanoTime() - inicio) / NANOS_POR_SEGUNDO >= vida) {
+                running = false;
+            }
             try {
                 Thread.sleep(MS);
             } catch (InterruptedException e) {
@@ -121,6 +132,14 @@ public class DinamicObject implements Runnable {
     public double getX() { return datos.posX(); }
     public double getY() { return datos.posY(); }
     public double getAngle() { return datos.angle(); }
+    /** Velocidad en x, en píxeles por segundo. */
+    public double getSpeedX(){
+        return datos.speedX();
+    }
+    /** Velocidad en y, en píxeles por segundo. */
+    public double getSpeedY(){
+        return datos.speedY();
+    }
 
     /**
      * Pide al objeto que gire a esa velocidad hasta que se le diga otra cosa.
@@ -141,6 +160,11 @@ public class DinamicObject implements Runnable {
      */
     public void empujar(double empuje){
         this.empuje = empuje;
+    }
+
+    /** true mientras su hilo está en marcha; false si se ha parado (por stop() o porque se le acabó la vida). */
+    public boolean estaVivo(){
+        return running;
     }
 
 }

@@ -21,4 +21,19 @@ public interface IModel {
 
     /** Las naves que vuelan solas (sin la del jugador), en orden de creación. */
     List<DinamicObject> getAnimaciones();
+
+    /**
+     * Crea un torpedo y lo pone en marcha. Vuela por inercia con la velocidad con la que sale.
+     *
+     * @param id    id de su imagen en el Catalogo
+     * @param x,y   posición donde nace, en píxeles
+     * @param vx,vy velocidad con la que sale, en píxeles por segundo
+     * @param angle ángulo en grados (el de la nave en el momento del disparo)
+     * @param size  tamaño en píxeles
+     * @param vida  segundos que vive el torpedo antes de desaparecer
+     */
+    void crearTorpedo(String id,double x,double y, double vx, double vy, double angle,int size,double vida);
+
+    /** Los torpedos que hay en vuelo, en orden de creación. */
+    List<DinamicObject> getTorpedos();
 }

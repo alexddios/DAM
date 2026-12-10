@@ -10,7 +10,7 @@ Cada animación tiene su propio hilo y avanza de frame a su ritmo; la vista repi
 | Carpeta | Qué es | Cómo se ejecuta |
 |---|---|---|
 | `Animaciones` | La práctica de las 10 animaciones de sprites | Configuración **Animaciones** de IntelliJ |
-| `Videojuego` | El juego de la nave: giro, empuje e inercia. ← → ↑ o A D W | Configuración **Videojuego** de IntelliJ |
+| `Videojuego` | El juego de la nave: giro, empuje e inercia, más naves y disparos. ← → ↑ o A D W y Espacio | Configuración **Videojuego** de IntelliJ |
 
 Cada carpeta es un módulo con su `src` y su `res`. Las imágenes se cargan con rutas relativas (`res/...`), así que cada programa se ejecuta **desde su carpeta**; las configuraciones ya lo hacen.
 

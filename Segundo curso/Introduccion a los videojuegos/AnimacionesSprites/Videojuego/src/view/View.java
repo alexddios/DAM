@@ -7,8 +7,6 @@ import presenter.IPresenter;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.image.BufferedImage;
@@ -18,23 +16,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Vista: la ventana. Contiene el lienzo (ViewPanel) arriba y los botones (ControlPanel) abajo.
+ * Vista: la ventana. Contiene el lienzo (ViewPanel), donde se pinta el juego.
  * Es la única parte del programa que tiene imágenes: al crearse carga las hojas del Catalogo.
  * Tiene su propio hilo, que cada FRAME_MS pide al Presenter qué naves hay y dónde están,
  * saca la imagen de cada una y le pasa al lienzo la lista de Sprite.
- * También escucha los botones (ActionListener) y el teclado (KeyListener) y avisa al Presenter:
- * ← o A giran a la izquierda, → o D a la derecha y ↑ o W encienden el motor.
+ * También escucha el teclado (KeyListener) y avisa al Presenter:
+ * ← o A giran a la izquierda, → o D a la derecha, ↑ o W encienden el motor y Espacio dispara.
  */
-public class View implements IView,Runnable,ActionListener, KeyListener {
-    // Comandos de los botones (public static para usarlos desde ControlPanel)
-    public static final String PARAR = "BTN_PARAR";
-    public static final String INICIAR = "BTN_INICIAR";
-
+public class View implements IView,Runnable, KeyListener {
     private IPresenter presenter;
     private final JFrame frame;
     private final ViewPanel viewer;              // lienzo donde se pinta el juego
-    private final ControlPanel controlPanel;     // botones Iniciar / Parar
-
     private Map<String, SpriteSheet> hojas;              // id → hoja ya cargada y recortada
 
     private final int FRAME_MS = 16;             // ~60 repintados por segundo (1000 / 60)
@@ -68,7 +60,6 @@ public class View implements IView,Runnable,ActionListener, KeyListener {
         this.altoMundo = altoMundo;
         viewer = new ViewPanel();
         viewer.setPreferredSize(new Dimension(anchoMundo, altoMundo));
-        controlPanel = new ControlPanel();
 
         frame = new JFrame("Videojuego");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -84,14 +75,6 @@ public class View implements IView,Runnable,ActionListener, KeyListener {
         gc.fill = GridBagConstraints.BOTH;
         p.add(viewer, gc);
 
-        // Botones: abajo, solo la altura que necesitan
-        gc.gridx = 0;
-        gc.gridy = 1;
-        gc.weightx = 1.0;
-        gc.weighty = 0.0;      // no crece en altura
-        gc.fill = GridBagConstraints.HORIZONTAL;
-        p.add(controlPanel, gc);
-
         frame.add(p);
     }
 
@@ -104,9 +87,12 @@ public class View implements IView,Runnable,ActionListener, KeyListener {
     public void run() {
         while (true) {
             List<Sprite> sprites = new ArrayList<>();
-            for (DinamicObjectDTO dto : presenter.getAnimaciones()){
+            for (DinamicObjectDTO dto : presenter.getTorpedos()){
+                sprites.add(crearSprite(dto));
+            }for (DinamicObjectDTO dto : presenter.getAnimaciones()){
                 sprites.add(crearSprite(dto));
             }
+
             sprites.add(crearSprite(presenter.getDinamicObject()));
             viewer.setSprites(sprites);
             try {
@@ -128,18 +114,9 @@ public class View implements IView,Runnable,ActionListener, KeyListener {
     @Override
     public void setPresenter(IPresenter presenter) {
         this.presenter=presenter;
-        controlPanel.setActionListener(this);
         viewer.addKeyListener(this);   // el teclado se escucha en el lienzo, que es quien recibe el foco
     }
 
-    /** Mira el actionCommand del botón pulsado y avisa al presenter. */
-    @Override
-    public void actionPerformed(ActionEvent e) {
-        switch (e.getActionCommand()){
-            case PARAR -> presenter.stop();
-            case INICIAR -> presenter.play();
-        }
-    }
 
     /** Muestra la ventana, da el foco al lienzo para que reciba las teclas y arranca el hilo de repintado. */
     @Override
@@ -172,6 +149,7 @@ public class View implements IView,Runnable,ActionListener, KeyListener {
                presenter.girarDerecha();
             }
             case KeyEvent.VK_UP,KeyEvent.VK_W -> presenter.encenderMotor();
+            case KeyEvent.VK_SPACE -> presenter.disparar();
         }
     }
 

@@ -19,6 +19,13 @@ public final class Constantes {
     // Aspecto
     public static final int SIZE = 50;        // lado del cuadrado de la nave en pantalla, en píxeles
 
+    // Torpedo
+    public static final int SIZE_TORPEDO = 20;
+
+    public static final int VELOCIDAD_DISPARO = 300;   // velocidad de salida respecto a la nave, en píxeles por segundo
+    public static final int DISTANCIA_DISPARO = SIZE;  // a qué distancia del centro de la nave nace, hacia donde apunta, en píxeles
+    public static final double VIDA_TORPEDO = 2.5;     // segundos que vive antes de desaparecer
+
     private Constantes() {
         // Clase de constantes: no se instancia
     }

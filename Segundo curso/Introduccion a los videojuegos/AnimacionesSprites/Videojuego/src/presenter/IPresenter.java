@@ -10,11 +10,6 @@ public interface IPresenter {
     /** Id de la imagen y posición del objeto. La vista lo pide en cada repintado. */
     DinamicObjectDTO getDinamicObject();
 
-    /** Arranca (o reanuda) el movimiento. */
-    void play();
-
-    /** Para el movimiento. */
-    void stop();
 
     /** Tecla ←: el objeto gira a la izquierda hasta que se llame a dejarGirar. La vista lo llama al pulsar la tecla. */
     void girarIzquierda();
@@ -33,5 +28,11 @@ public interface IPresenter {
 
     /** Imagen y posición de cada nave que vuela sola. La vista lo pide en cada repintado. */
     List<DinamicObjectDTO> getAnimaciones();
+
+    /** Tecla Espacio: la nave dispara un torpedo hacia donde mira. La vista lo llama al pulsar la tecla. */
+    void disparar();
+
+    /** Imagen y posición de cada torpedo en vuelo. La vista lo pide en cada repintado. */
+    List<DinamicObjectDTO> getTorpedos();
 }
 

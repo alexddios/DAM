@@ -49,24 +49,15 @@ public class Presenter implements IPresenter{
         return new DinamicObjectDTO(a.getIdImagen(), (int) a.getX(), (int) a.getY(), a.getAngle(), a.getSize());
     }
 
-
-    /** Botón Iniciar: arranca (o reanuda) la nave del jugador y las demás. */
-    @Override
-    public void play() {
+    /** Pone en marcha la nave del jugador y las demás. Los torpedos se arrancan solos al crearse. */
+    private void play() {
         model.getDinamicObject().start();
         for (DinamicObject d: model.getAnimaciones()){
             d.start();
         }
     }
 
-    /** Botón Parar: detiene el movimiento (el objeto se queda donde está). */
-    @Override
-    public void stop() {
-        model.getDinamicObject().stop();
-        for (DinamicObject d: model.getAnimaciones()){
-            d.stop();
-        }
-    }
+
 
     /** Gira a la izquierda: velocidad angular negativa. */
     @Override
@@ -103,6 +94,38 @@ public class Presenter implements IPresenter{
     public List<DinamicObjectDTO> getAnimaciones() {
         List<DinamicObjectDTO> dtos = new ArrayList<>();
         for (DinamicObject d: model.getAnimaciones()){
+            dtos.add(new DinamicObjectDTO(d.getIdImagen(),(int) d.getX(),(int) d.getY(),d.getAngle(),d.getSize()));
+        }
+        return dtos;
+    }
+
+    /** Crea un torpedo por delante de la nave: sale hacia donde apunta, con la velocidad de la nave más la de disparo. */
+    @Override
+    public void disparar() {
+        DinamicObject nave = model.getDinamicObject();
+        double angulo = nave.getAngle();
+        double rad = Math.toRadians(angulo);
+
+        double vx = Constantes.VELOCIDAD_DISPARO * Math.cos(rad) + nave.getSpeedX();
+        double vy = Constantes.VELOCIDAD_DISPARO * Math.sin(rad) + nave.getSpeedY();
+
+        double centroX = nave.getX() + Constantes.SIZE/2.0;
+        double centroY = nave.getY() + Constantes.SIZE/2.0;
+
+        double salidaX = centroX + Constantes.DISTANCIA_DISPARO * Math.cos(rad);
+        double salidaY = centroY + Constantes.DISTANCIA_DISPARO * Math.sin(rad);
+
+        double x = salidaX-Constantes.SIZE_TORPEDO/2.0;
+        double y = salidaY-Constantes.SIZE_TORPEDO/2.0;
+
+        model.crearTorpedo("Torpedo", x,y, vx,vy,angulo,Constantes.SIZE_TORPEDO,Constantes.VIDA_TORPEDO);
+    }
+
+    /** Un DTO por cada torpedo en vuelo, con su imagen y posición actuales. */
+    @Override
+    public List<DinamicObjectDTO> getTorpedos() {
+        List<DinamicObjectDTO> dtos = new ArrayList<>();
+        for (DinamicObject d: model.getTorpedos()){
             dtos.add(new DinamicObjectDTO(d.getIdImagen(),(int) d.getX(),(int) d.getY(),d.getAngle(),d.getSize()));
         }
         return dtos;

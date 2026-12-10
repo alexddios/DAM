@@ -15,7 +15,7 @@ import java.awt.*;
  */
 public class Main {
     // Píxeles de la altura de la pantalla que NO son lienzo: barra de título, panel de botones y barra de tareas
-    private static final int MARGEN = 95;   // medido: 28 de título + 37 de botones + 30 de barra de tareas
+    private static final int MARGEN = 58;   // medido: 28 de título + 30 de barra de tareas
 
     public static void main(String[] args) {
         // Swing se crea y se maneja en su propio hilo (Event Dispatch Thread)
@@ -29,6 +29,7 @@ public class Main {
                     catalogo.registrar("Nave 1","res/spaceship-03.png",1,1,1);
                     catalogo.registrar("Nave 2","res/spaceship-07.png",1,1,1);
                     catalogo.registrar("Nave 3","res/spaceship-12.png",1,1,1);
+                    catalogo.registrar("Torpedo","res/Torpedo.png",1,1,1);
 
                     // 2. Tamaño del mundo: el de la pantalla, quitando al alto lo que no es lienzo.
                     //    Se calcula aquí y se pasa a modelo y vista para que siempre coincidan.
