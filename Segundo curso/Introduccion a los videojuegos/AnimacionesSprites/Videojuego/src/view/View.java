@@ -18,7 +18,7 @@ import java.util.Map;
 /**
  * Vista: la ventana. Contiene el lienzo (ViewPanel), donde se pinta el juego.
  * Es la única parte del programa que tiene imágenes: al crearse carga las hojas del Catalogo.
- * Tiene su propio hilo, que cada FRAME_MS pide al Presenter qué naves hay y dónde están,
+ * Tiene su propio hilo, que cada FRAME_MS pide al Presenter qué hay y dónde está,
  * saca la imagen de cada una y le pasa al lienzo la lista de Sprite.
  * También escucha el teclado (KeyListener) y avisa al Presenter:
  * ← o A giran a la izquierda, → o D a la derecha, ↑ o W encienden el motor y Espacio dispara.
@@ -89,11 +89,12 @@ public class View implements IView,Runnable, KeyListener {
             List<Sprite> sprites = new ArrayList<>();
             for (DinamicObjectDTO dto : presenter.getTorpedos()){
                 sprites.add(crearSprite(dto));
-            }for (DinamicObjectDTO dto : presenter.getAnimaciones()){
+            }
+            for (DinamicObjectDTO dto : presenter.getMeteoritos()){
                 sprites.add(crearSprite(dto));
             }
 
-            sprites.add(crearSprite(presenter.getDinamicObject()));
+            sprites.add(crearSprite(presenter.getNave()));
             viewer.setSprites(sprites);
             try {
                 Thread.sleep(FRAME_MS);

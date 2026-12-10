@@ -9,8 +9,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * No carga ni guarda imágenes: de cada objeto solo sabe el id de la suya.
  */
 public class Modelo implements IModel{
-    private DinamicObject dinamicObject;      // la nave del jugador
-    private List<DinamicObject> naves = new ArrayList<>();   // las naves que vuelan solas
+    private Nave nave;      // la nave del jugador
+    private List<DinamicObject> meteoritos = new ArrayList<>();   // los objetos que vuelan solos
     // Los torpedos en vuelo. Se añaden desde el hilo del teclado mientras el hilo de repintado
     // recorre la lista, por eso es CopyOnWriteArrayList: un ArrayList lanzaría ConcurrentModificationException.
     private List<DinamicObject> torpedos = new CopyOnWriteArrayList<>();
@@ -24,30 +24,30 @@ public class Modelo implements IModel{
     }
     /** Crea el objeto arriba a la izquierda (0, 0), con su velocidad, su ángulo (grados) y su tamaño (píxeles). Empieza sin empuje y sin girar. */
     @Override
-    public void crearDinamicObject(double vx, double vy, double angle, int size){
-        dinamicObject = new DinamicObject("Nave", 0, 0, vx, vy, angle, size,anchoMundo,altoMundo,0);
+    public void crearNave(double vx, double vy, double angle, int size){
+        nave = new Nave("Nave", 0, 0, vx, vy, angle, size,anchoMundo,altoMundo);
     }
 
     @Override
-    public DinamicObject getDinamicObject(){
-        return dinamicObject;
+    public Nave getNave(){
+        return nave;
     }
 
     @Override
-    public void crearAnimacion(String id, double x, double y, double vx, double vy) {
-        DinamicObject nave = new DinamicObject(id,x,y,vx,vy,90,50,anchoMundo,altoMundo,0);
-        naves.add(nave);
+    public void crearMeteorito(String id, double x, double y, double vx, double vy) {
+        DinamicObject meteorito = new Meteorito(id,x,y,vx,vy,90,50,anchoMundo,altoMundo);
+        meteoritos.add(meteorito);
     }
 
     @Override
-    public List<DinamicObject> getAnimaciones() {
-        return naves;
+    public List<DinamicObject> getMeteoritos() {
+        return meteoritos;
     }
 
     /** Crea el torpedo con los datos que le da el Presenter y lo añade a la lista. */
     @Override
     public void crearTorpedo(String id,double x,double y, double vx, double vy, double angle,int size,double vida){
-        DinamicObject torpedo = new DinamicObject(id,x,y,vx,vy,angle,size,anchoMundo,altoMundo,vida);
+        DinamicObject torpedo = new Torpedo(id,x,y,vx,vy,angle,size,anchoMundo,altoMundo,vida);
         // Primero start() y luego add(): así, al entrar en la lista ya está vivo y getTorpedos() no lo quita por error.
         torpedo.start();
         torpedos.add(torpedo);

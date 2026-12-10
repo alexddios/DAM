@@ -7,8 +7,8 @@ public interface IPresenter {
     /** Crea la nave, muestra la ventana y la pone en marcha. */
     void start();
 
-    /** Id de la imagen y posición del objeto. La vista lo pide en cada repintado. */
-    DinamicObjectDTO getDinamicObject();
+    /** Id de la imagen y posición de la nave del jugador. La vista lo pide en cada repintado. */
+    DinamicObjectDTO getNave();
 
 
     /** Tecla ←: el objeto gira a la izquierda hasta que se llame a dejarGirar. La vista lo llama al pulsar la tecla. */
@@ -26,8 +26,8 @@ public interface IPresenter {
     /** Soltar ↑: apaga el motor; el objeto no frena, sigue con la velocidad que llevaba (inercia). */
     void apagarMotor();
 
-    /** Imagen y posición de cada nave que vuela sola. La vista lo pide en cada repintado. */
-    List<DinamicObjectDTO> getAnimaciones();
+    /** Imagen y posición de cada meteorito. La vista lo pide en cada repintado. */
+    List<DinamicObjectDTO> getMeteoritos();
 
     /** Tecla Espacio: la nave dispara un torpedo hacia donde mira. La vista lo llama al pulsar la tecla. */
     void disparar();

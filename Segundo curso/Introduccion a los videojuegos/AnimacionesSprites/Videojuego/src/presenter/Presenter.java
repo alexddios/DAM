@@ -27,16 +27,16 @@ public class Presenter implements IPresenter{
     /** Arranque del programa: conecta la vista, crea la nave y pone todo en marcha. */
     @Override
     public void start(){
-        // 1. La vista necesita al presenter para pedirle qué pintar y para avisarle de los botones
+        // 1. La vista necesita al presenter para pedirle qué pintar y para avisarle de las teclas
         view.setPresenter(this);
 
-        // Objeto: también antes de mostrar la vista, porque su hilo ya lo pide
-        model.crearDinamicObject(Constantes.VX, Constantes.VY, Constantes.ANGULO, Constantes.SIZE);
+        // Nave del jugador: también antes de mostrar la vista, porque su hilo ya la pide
+        model.crearNave(Constantes.VX, Constantes.VY, Constantes.ANGULO, Constantes.SIZE);
 
-        // Naves que vuelan solas: id de imagen, x, y, velocidad x, velocidad y
-        model.crearAnimacion("Nave 1",777,255,80,90);
-        model.crearAnimacion("Nave 2",897,345,14,25);
-        model.crearAnimacion("Nave 3",493,347,26,67);
+        // Meteoritos (vuelan solos): id de imagen, x, y, velocidad x, velocidad y
+        model.crearMeteorito("Nave 1",777,255,80,90);
+        model.crearMeteorito("Nave 2",897,345,14,25);
+        model.crearMeteorito("Nave 3",493,347,26,67);
 
         // 2. Mostrar la ventana y poner la nave en marcha.
         //    Va después de crearla: el hilo de la vista ya la pide.
@@ -44,58 +44,57 @@ public class Presenter implements IPresenter{
         play();
     }
 
-    /** Id de la imagen y posición actuales del objeto, para que la vista la pinte. */
+    /** Id de la imagen y posición actuales de la nave del jugador, para que la vista la pinte. */
     @Override
-    public DinamicObjectDTO getDinamicObject() {
-        DinamicObject a = model.getDinamicObject();
+    public DinamicObjectDTO getNave() {
+        DinamicObject a = model.getNave();
         return new DinamicObjectDTO(a.getIdImagen(), (int) a.getX(), (int) a.getY(), a.getAngle(), a.getSize());
     }
 
-    /** Pone en marcha la nave del jugador y las demás. Los torpedos se arrancan solos al crearse. */
+    /** Pone en marcha la nave del jugador y los meteoritos. Los torpedos se arrancan solos al crearse. */
     private void play() {
-        model.getDinamicObject().start();
-        for (DinamicObject d: model.getAnimaciones()){
+        model.getNave().start();
+        for (DinamicObject d: model.getMeteoritos()){
             d.start();
         }
     }
 
 
-
     /** Gira a la izquierda: velocidad angular negativa. */
     @Override
     public void girarIzquierda() {
-        model.getDinamicObject().girar(-Constantes.GIRO);
+        model.getNave().girar(-Constantes.GIRO);
     }
 
     /** Gira a la derecha: velocidad angular positiva. */
     @Override
     public void girarDerecha() {
-        model.getDinamicObject().girar(Constantes.GIRO);
+        model.getNave().girar(Constantes.GIRO);
     }
 
     /** Deja de girar: velocidad angular 0. */
     @Override
     public void dejarGirar() {
-        model.getDinamicObject().girar(0);
+        model.getNave().girar(0);
     }
 
     /** Enciende el motor con el empuje Constantes.THRUST. */
     @Override
     public void encenderMotor() {
-        model.getDinamicObject().empujar(Constantes.THRUST);
+        model.getNave().empujar(Constantes.THRUST);
     }
 
     /** Apaga el motor: empuje 0. La velocidad que ya tiene el objeto se mantiene. */
     @Override
     public void apagarMotor() {
-        model.getDinamicObject().empujar(0);
+        model.getNave().empujar(0);
     }
 
-    /** Un DTO por cada nave que vuela sola, con su imagen y posición actuales. */
+    /** Un DTO por cada meteorito, con su imagen y posición actuales. */
     @Override
-    public List<DinamicObjectDTO> getAnimaciones() {
+    public List<DinamicObjectDTO> getMeteoritos() {
         List<DinamicObjectDTO> dtos = new ArrayList<>();
-        for (DinamicObject d: model.getAnimaciones()){
+        for (DinamicObject d: model.getMeteoritos()){
             dtos.add(new DinamicObjectDTO(d.getIdImagen(),(int) d.getX(),(int) d.getY(),d.getAngle(),d.getSize()));
         }
         return dtos;
@@ -110,7 +109,7 @@ public class Presenter implements IPresenter{
             return;
         }
         ultimoDisparo = ahora;
-        DinamicObject nave = model.getDinamicObject();
+        DinamicObject nave = model.getNave();
         double angulo = nave.getAngle();
         double rad = Math.toRadians(angulo);
 
