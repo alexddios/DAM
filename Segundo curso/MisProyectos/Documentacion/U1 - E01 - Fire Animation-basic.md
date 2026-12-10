@@ -2,7 +2,7 @@
 
 Programa que simula y dibuja en tiempo real un efecto de **fuego procedural** (el clásico "fire effect" de la demoscene) con una matriz de 320 × 200 celdas. Está estructurado siguiendo el patrón **Modelo–Vista–Presentador (MVP)** y usa **dos hilos** propios: uno que calcula el fuego y otro que lo pinta.
 
-La ventana tiene el fuego a la derecha y, a la izquierda, un **panel de control** para iniciar, pausar, parar y cambiar los parámetros del fuego, y un **panel de datos** con el estado, los pasos, los FPS y los valores actuales. La interfaz usa un **tema oscuro** con botones, deslizadores y selector dibujados a medida, y permite elegir entre tres **paletas** (clásica, azul y verde) que cambian el color del fuego y de la interfaz.
+La ventana tiene el fuego a la derecha y, a la izquierda, un **panel de control** para iniciar, pausar, parar y cambiar los parámetros y la velocidad del fuego, y un **panel de datos** con el estado, los pasos, los FPS y los valores actuales. La interfaz usa un **tema oscuro** con botones, deslizadores y selector dibujados a medida, y permite elegir entre tres **paletas** (clásica, azul y verde) o un color de la **rejilla**, que cambian el color del fuego y de la interfaz. Con el **modo pintar** se enciende el fuego con el ratón, y la barra espaciadora y Esc sirven de atajos.
 
 ---
 
@@ -51,15 +51,20 @@ La animación arranca **parada**: el fuego está apagado hasta que se pulsa Inic
 │ Chispas (%)   ──●──────  │                                      │
 │ Puntos fríos  ──●──────  │               FUEGO                  │
 │ Enfriamiento  ●────────  │              (Viewer)                │
+│ Velocidad     ───●─────  │                                      │
 │ Paleta     [ Clásica ▾ ] │                                      │
+│ Colores   ● ● ● ● ● ● ● ●│                                      │
+│           ● ● ● ● ● ● ● ●│                                      │
+│ Modo pintar   [ ]        │                                      │
 ├──────────────────────────┤                                      │
 │ Panel de Datos           │                                      │
 │ Estado:        En marcha │                                      │
 │ Pasos:         1234      │                                      │
 │ FPS:           58        │                                      │
 │ Chispas:       40%       │                                      │
-│ Puntos fríos:  30        │                                      │
+│ Puntos fríos:  30%       │                                      │
 │ Enfriamiento:  1         │                                      │
+│ Velocidad:     30        │                                      │
 └──────────────────────────┴──────────────────────────────────────┘
 ```
 
@@ -68,8 +73,17 @@ La animación arranca **parada**: el fuego está apagado hasta que se pulsa Inic
 | **▶ Iniciar** | Pone la simulación en marcha (o la reanuda si estaba en pausa). |
 | **⏸ Pausar** | Congela el fuego tal como está. Si está parado no hace nada. |
 | **⏹ Parar** | Detiene la simulación, apaga el fuego (todas las temperaturas a 0) y pone los pasos a 0. |
-| **Deslizadores** | Cambian chispas (0–100 %), puntos fríos (0–100 %) y enfriamiento (0–10). El cambio se aplica al momento, mientras se mueven. Al abrir la ventana muestran los valores del modelo. |
+| **Deslizadores** | Cambian chispas (0–100 %), puntos fríos (0–100 %), enfriamiento (0–10) y velocidad (1–100 pasos por segundo). El cambio se aplica al momento, mientras se mueven. Al abrir la ventana muestran los valores del modelo. |
 | **Paleta** | Elige el color del fuego (Clásica, Azul o Verde). El título de los paneles, los deslizadores y la lista cambian al mismo color. Funciona en cualquier estado. |
+| **Colores** | Rejilla de 16 colores. Al pulsar uno, el fuego pasa a ir de ese color (oscurecido en la parte fría) a blanco, y la interfaz toma ese color de acento. |
+| **Modo pintar** | Al marcarlo se para la simulación y se apaga el fuego; desde entonces, al pulsar o arrastrar el ratón sobre el fuego se encienden las celdas de debajo. Al desmarcarlo la simulación arranca y lo pintado empieza a arder. |
+
+Atajos de teclado (funcionan en toda la ventana):
+
+| Tecla | Qué hace |
+|-------|----------|
+| **Espacio** | Pausa si está en marcha; si no, la pone en marcha (sirve para empezar y para continuar). |
+| **Esc** | Igual que ⏹ Parar. |
 
 El panel de datos se refresca solo, a la vez que el fuego.
 
@@ -82,7 +96,7 @@ src/
 ├── Main.java                   Punto de entrada: crea Modelo, Vista y Presentador y los inyecta
 ├── config/                     Tipos compartidos por las tres capas
 │   ├── Estado.java             enum EN_MARCHA, EN_PAUSA, PARADO
-│   └── Config.java             record (chispas, puntosFrios, enfriamiento) + límites MIN/MAX
+│   └── Config.java             record (chispas, puntosFrios, enfriamiento, velocidad) + límites MIN/MAX
 ├── model/                      Solo estado y números
 │   ├── IModel.java             Interfaz del modelo
 │   ├── Model.java              Modelo: estado, pasos y bucle de simulación en su propio hilo
@@ -94,7 +108,8 @@ src/
     ├── IView.java              Interfaz de la vista
     ├── View.java               Ventana (JFrame), layout, controles y hilo de refresco
     ├── panel/                  Paneles de la ventana
-    │   ├── ControlPanel.java   Botones, deslizadores y selector de paleta
+    │   ├── ControlPanel.java   Botones, deslizadores, selector de paleta, rejilla de colores y modo pintar
+    │   ├── Acciones.java       Constantes con los actionCommand de los controles
     │   ├── DataPanel.java      Etiquetas con estado, pasos, FPS y valores actuales
     │   └── DataTask.java       Tarea (Runnable) que actualiza el DataPanel desde el EDT
     ├── estilo/                 Aspecto de la interfaz
@@ -133,6 +148,9 @@ classDiagram
         +getPasos() int
         +aplicarConfig(Config)
         +getConfig() Config
+        +getWidth() int
+        +getHeight() int
+        +encender(int, int)
     }
     class IView {
         <<interface>>
@@ -151,6 +169,9 @@ classDiagram
         +getEstado() Estado
         +getPasos() int
         +getConfig() Config
+        +getWidth() int
+        +getHeight() int
+        +encender(int, int)
     }
 
     Presenter ..|> IPresenter
@@ -226,10 +247,11 @@ sequenceDiagram
 1. `Main` crea el modelo (con el ancho 320 y el alto 200), la vista (con la lista de paletas) y el presentador, y llama a `presenter.start()`.
 2. `Presenter.start()` registra el presentador en la vista, arranca el hilo del modelo y luego la vista.
 3. `View.setPresenter()` guarda el presentador y, en este orden:
-   - llama a `controlPanel.setActionListener(this)`, para que la propia `View` escuche los tres botones y el selector de paleta;
+   - llama a `controlPanel.setActionListener(this)`, para que la propia `View` escuche los botones, el selector de paleta, la rejilla de colores y la casilla del modo pintar;
    - llama a `controlPanel.setConfig(presenter.getConfig())`, para colocar los deslizadores en los valores del modelo;
-   - llama a `controlPanel.setChangeListener(this)`, para escuchar los deslizadores. Va después de `setConfig` porque `setValue()` también avisa a los listeners: si fuera antes, se enviarían al modelo valores a medias.
-4. `View.start()` pide las primeras temperaturas para saber el tamaño del canvas (`temperatures[0].length` × `temperatures.length`), ajusta la ventana con `pack()`, la muestra y arranca su propio hilo de refresco.
+   - llama a `controlPanel.setChangeListener(this)`, para escuchar los deslizadores. Va después de `setConfig` porque `setValue()` también avisa a los listeners: si fuera antes, se enviarían al modelo valores a medias;
+   - se registra como `MouseListener` y `MouseMotionListener` del `Viewer`, para el modo pintar.
+4. `View.start()` pide el tamaño del fuego con `presenter.getWidth()` y `presenter.getHeight()` (sin copiar la matriz) y se lo da al canvas como tamaño preferido, ajusta la ventana con `pack()`, la muestra y arranca su propio hilo de refresco.
 
 El hilo del modelo arranca desde el principio, pero mientras el estado sea `PARADO` no calcula nada.
 
@@ -252,13 +274,15 @@ stateDiagram-v2
 
 El hilo del modelo **no se detiene nunca**: en cada vuelta mira el estado y solo llama a `update()` (y suma un paso) si está `EN_MARCHA`. Así pausar y reanudar es solo cambiar un valor, sin crear ni parar hilos.
 
+La barra espaciadora no añade estados: si está `EN_MARCHA` hace lo mismo que Pausar y, si no, lo mismo que Iniciar. Esc hace lo mismo que Parar. Marcar el modo pintar también pasa por Parar y desmarcarlo, por Iniciar.
+
 ---
 
 ## Flujo de los controles
 
 ### Botones
 
-Cada botón tiene un `actionCommand` (constantes `INICIAR`, `PAUSAR` y `PARAR` de `View`). El selector de paleta tiene el suyo (`PALETA`). La `View` implementa `ActionListener` y en `actionPerformed` usa un `switch` sobre el comando para llamar al método correspondiente del presentador. No se usan lambdas.
+Cada control tiene un `actionCommand`, y todos están como constantes en la clase `Acciones`: `INICIAR`, `PAUSAR` y `PARAR` para los botones, `PALETA` para el selector, `COLOR` para los 16 botones de la rejilla, `PINTAR` para la casilla del modo pintar y `ALTERNAR` para la barra espaciadora. La `View` implementa `ActionListener` y en `actionPerformed` usa un `switch` sobre el comando para llamar al método correspondiente del presentador. No se usan lambdas.
 
 ### Selector de paleta
 
@@ -268,7 +292,47 @@ Al elegir una paleta, `actionPerformed` entra en el `case PALETA`:
 2. Se la pasa al `Render` con `render.setPalette(...)`, así las siguientes imágenes salen con esos colores.
 3. Pasa el color de acento de la paleta a los dos paneles con `setAcento(...)`.
 
-Es el único caso que **no llama al presentador**: el color es solo visual y el modelo no sabe nada de él.
+Además pone `repintar = true`, para que el hilo de la vista vuelva a pintar el fuego aunque esté en pausa. Junto con la rejilla, es el único caso que **no llama al presentador**: el color es solo visual y el modelo no sabe nada de él.
+
+### Rejilla de colores
+
+Son 16 `BotonRedondo` en un `GridLayout` de 2 × 8, con los colores del círculo cromático (`Color.getHSBColor(i / 16f, 1, 1)`). Los 16 comparten el comando `COLOR`, así que `actionPerformed` saca el color del propio botón (`e.getSource()`) y crea una paleta nueva con `Palette.crear(color.darker(), color, Color.WHITE, color, "Personalizada")`. Después hace lo mismo que el selector: se la pasa al `Render`, cambia el acento de los paneles y pone `repintar = true`. El selector sigue mostrando la última paleta que se eligió en él.
+
+### Teclado
+
+`View` registra las dos teclas en el `JRootPane` de la ventana con `registerKeyboardAction(this, comando, tecla, WHEN_IN_FOCUSED_WINDOW)`, así que llegan a `actionPerformed` como un botón más:
+
+- Esc envía `PARAR`.
+- Espacio envía `ALTERNAR`, que llama a `alternarMarcha()`: si el estado es `EN_MARCHA`, `presenter.pausar()`; si no, `presenter.iniciar()`.
+
+Los botones, el selector y la casilla tienen `setFocusable(false)`. Si no, el componente con el foco también reaccionaría a la barra espaciadora (un botón se pulsaría y la casilla se marcaría).
+
+### Modo pintar y ratón
+
+```mermaid
+sequenceDiagram
+    participant U as Usuario
+    participant V as View
+    participant VW as Viewer
+    participant P as Presenter
+    participant M as Model
+
+    U->>V: marca «Modo pintar» (PINTAR)
+    V->>P: parar()
+    U->>V: pulsa o arrastra sobre el fuego
+    V->>VW: celdaX(x), celdaY(y)
+    VW-->>V: celda bajo el ratón
+    V->>P: encender(celdaX, celdaY)
+    P->>M: encender(celdaX, celdaY)
+    M->>M: synchronized (fire) { fire.encender(x, y) }
+    V->>V: repintar = true
+```
+
+- `View` hereda de `MouseAdapter`, así solo sobrescribe `mousePressed` y `mouseDragged`. Los dos llaman a `prender(e)`, que no hace nada si la casilla no está marcada.
+- `Viewer.celdaX()` y `celdaY()` deshacen la escala y el margen con los que se pintó la imagen, para pasar de píxel de la ventana a celda de la matriz.
+- `Fire.encender(x, y)` pone a 255 un cuadrado de 7 × 7 celdas centrado en (x, y), sin salirse de la matriz.
+- Como la simulación está parada, lo pintado se queda quieto. Al desmarcar la casilla, `cambiarModo()` llama a `presenter.iniciar()` y el calor empieza a subir y a apagarse como el de las chispas.
+- Mientras la casilla está marcada se puede seguir usando Iniciar o la barra espaciadora: la simulación arranca y se sigue pudiendo pintar encima del fuego en marcha.
 
 ### Deslizadores
 
@@ -285,7 +349,7 @@ sequenceDiagram
     U->>CP: mueve un deslizador
     CP->>V: stateChanged(e)
     V->>CP: getConfig()
-    CP-->>V: Config(chispas, puntosFrios, enfriamiento)
+    CP-->>V: Config(chispas, puntosFrios, enfriamiento, velocidad)
     V->>P: aplicarConfig(config)
     P->>P: validar(config)
     alt valores fuera de rango
@@ -293,10 +357,11 @@ sequenceDiagram
     else valores correctos
         P->>M: aplicarConfig(config)
         M->>M: synchronized (fire) { fire.setAtributos(config) }
+        M->>M: velocidad = config.velocidad()
     end
 ```
 
-`stateChanged` no necesita distinguir qué deslizador se ha movido: en los tres casos hace lo mismo, leer los tres valores y enviarlos juntos.
+`stateChanged` no necesita distinguir qué deslizador se ha movido: en los cuatro casos hace lo mismo, leer los cuatro valores y enviarlos juntos.
 
 Los deslizadores ya no dejan elegir valores fuera de rango, pero el presentador **valida igualmente**: es la capa que decide qué es correcto, y así seguiría funcionando si la vista cambiara (por ejemplo, a campos de texto).
 
@@ -330,6 +395,8 @@ nueva = max(0, (actual + left + center + right) / 4 - random(0..cooling))
 
 `restartTemperatures()` pone todas las celdas a 0. Lo usa `Model.parar()` para apagar el fuego.
 
+Las **3 últimas filas** no se pintan (`Render` dibuja `temperatures.length - 3` filas). Ahí están las chispas y los puntos fríos recién puestos, que se ven como una línea de puntos negros; el fuego se sigue calculando con ellas.
+
 ---
 
 ## La paleta de colores
@@ -360,7 +427,7 @@ Así, en cada fotograma `Render` solo tiene que consultar `colors[temperatura]`,
 | Azul | `createPaletteAzul()` | 0, 40, 180 | 0, 170, 255 | 0, 170, 255 |
 | Verde | `createPaletteVerde()` | 0, 90, 20 | 60, 220, 40 | 60, 220, 40 |
 
-Las tres empiezan transparentes (temperatura 0) y terminan en blanco (255). Para añadir otra basta con escribir un método parecido y agregar la paleta a la lista de `Main`. El primer punto debe estar en la temperatura 0 y el último en la 255 para cubrir todo el array.
+Las tres empiezan transparentes (temperatura 0) y terminan en blanco (255). La rejilla de colores crea paletas con la misma forma mediante `Palette.crear(bajo, medio, alto, acento, nombre)`: transparente en 0, `bajo` en 20, `medio` en 80 y `alto` en 255. Para añadir otra basta con escribir un método parecido y agregar la paleta a la lista de `Main`. El primer punto debe estar en la temperatura 0 y el último en la 255 para cubrir todo el array.
 
 ---
 
@@ -385,7 +452,7 @@ Los colores están reunidos como constantes en una sola clase, así que para cam
 
 ### Botones — `BotonRedondo`
 
-Hereda de `JButton` y sobrescribe `paintComponent`, el método que Swing llama cada vez que pinta el componente. Primero dibuja un rectángulo redondeado con el color de fondo del botón y después llama a `super.paintComponent(g)`, que pinta el texto encima. En el constructor se desactivan el relleno, el borde y el recuadro de foco por defecto.
+Hereda de `JButton` y sobrescribe `paintComponent`, el método que Swing llama cada vez que pinta el componente. Primero dibuja un rectángulo redondeado con el color de fondo del botón y después llama a `super.paintComponent(g)`, que pinta el texto encima. En el constructor se desactivan el relleno, el borde y el recuadro de foco por defecto, y se hace no enfocable (`setFocusable(false)`) para que la barra espaciadora no lo pulse. La rejilla de colores usa también `BotonRedondo`, con el color en el fondo y sin texto.
 
 ### Deslizadores — `SliderRedondo`
 
@@ -416,29 +483,33 @@ El programa usa tres hilos:
 
 | Hilo | Dónde se crea | Qué hace | Frecuencia |
 |------|---------------|----------|------------|
-| **`Model-Fire`** | `Model.start()` | Si está `EN_MARCHA`: `update()` y `pasos++`. Después, `sleep(33 ms)` | ≈ 30 vueltas/s |
-| **`fire-view`** | `View.start()` | Pinta el fuego en el `Viewer`, cuenta los FPS y manda un `DataTask` al EDT. Después, `sleep(16 ms)` | ≈ 60 vueltas/s |
-| **EDT** (Swing) | Swing | Ejecuta los botones y el selector (`actionPerformed`), los deslizadores (`stateChanged`), `Viewer.paint()` y los `DataTask` | Cuando hay eventos |
+| **`Model-Fire`** | `Model.start()` | Si está `EN_MARCHA`: `update()` y `pasos++`. Después, `sleep(1000 / velocidad)` ms | ≈ `velocidad` vueltas/s (30 al empezar) |
+| **`fire-view`** | `View.start()` | Si los pasos han cambiado o `repintar` está activado, pinta el fuego en el `Viewer`. Siempre cuenta los FPS y manda un `DataTask` al EDT. Después, `sleep(16 ms)` | ≈ 60 vueltas/s |
+| **EDT** (Swing) | Swing | Ejecuta los botones, el selector, la rejilla y los atajos (`actionPerformed`), los deslizadores (`stateChanged`), el ratón (`mousePressed`, `mouseDragged`), `Viewer.paint()` y los `DataTask` | Cuando hay eventos |
 
 Los dos hilos propios son **daemon**, así que no impiden que la JVM termine al cerrar la ventana.
 
 Cómo se evita que un hilo lea datos a medio escribir:
 
 - **`synchronized (fire)` en `Model`**
-  - `fire` es el cerrojo común. Lo toman `update()` (modifica las temperaturas), `getTemperatures()` (las copia), `parar()` (las pone a 0), `aplicarConfig()` (cambia los parámetros) y `getConfig()` (los lee).
+  - `fire` es el cerrojo común. Lo toman `update()` (modifica las temperaturas), `getTemperatures()` (las copia), `parar()` (las pone a 0), `encender()` (pinta con el ratón), `aplicarConfig()` (cambia los parámetros) y `getConfig()` (los lee).
   - Así la vista nunca recibe un fuego a medio actualizar, y mover un deslizador no puede cambiar los parámetros a mitad de un paso.
-  - En `getConfig()` los tres valores se leen dentro del mismo bloque, así que el `Config` devuelto nunca mezcla valores viejos y nuevos.
-- **`volatile` en `Model.estado` y `Model.pasos`**
-  - Los escribe un hilo (el EDT al pulsar un botón, o `Model-Fire` al sumar pasos) y los leen otros.
+  - En `run()`, mirar el estado, llamar a `update()` y sumar el paso van dentro del mismo bloque, y `parar()` cambia el estado, apaga el fuego y pone los pasos a 0 también dentro de él. Antes `parar()` cambiaba el estado fuera del cerrojo: si el hilo del modelo ya había visto `EN_MARCHA`, hacía un paso más justo después de apagar el fuego, y quedaban chispas encendidas en la base aunque estuviera parado. Ahora o el paso termina antes de parar, o ve `PARADO` y no se hace.
+  - En `getConfig()` los valores del fuego se leen dentro del mismo bloque, así que el `Config` devuelto nunca mezcla valores viejos y nuevos. La velocidad es un `volatile` aparte y se lee en el mismo momento.
+- **`volatile` en `Model.estado`, `Model.pasos` y `Model.velocidad`**
+  - Los escribe un hilo (el EDT al pulsar un botón o mover la velocidad, o `Model-Fire` al sumar pasos) y los leen otros.
   - `volatile` asegura que cada hilo vea siempre el último valor.
 - **La copia ("foto") de las temperaturas**
   - `getTemperatures()` copia la matriz **fila a fila** (`original[i].clone()`). Clonar solo la matriz copiaría el array de filas, pero las filas seguirían siendo las mismas que modifica el modelo.
   - La vista trabaja con su copia y el modelo sigue con la original sin molestarse.
-- **Una imagen nueva en cada fotograma**
-  - `Render.getImage()` crea una `BufferedImage` nueva cada vez y solo la rellena el hilo `fire-view`.
-  - El `Viewer` la recibe ya terminada y nadie vuelve a escribir en ella, así que no hace falta bloquearla.
+- **La imagen del fuego se reutiliza**
+  - `Render.getImage()` solo crea la `BufferedImage` la primera vez (o si cambia el tamaño) y en cada fotograma la vuelve a rellenar. Solo la rellena el hilo `fire-view`.
+  - Así no se crea una imagen de 320 × 197 en cada fotograma. A cambio, el EDT puede estar pintándola en el `Viewer` mientras `fire-view` ya la rellena con el paso siguiente: en el peor caso un fotograma mezcla dos pasos. Es solo visual y no se nota a esta velocidad.
+  - El `Viewer` también reutiliza su buffer y solo lo crea de nuevo si cambia el tamaño de la ventana.
 - **`volatile` en `Render.palette`**
-  - `setPalette()` la escribe el EDT al usar el selector y `getImage()` la lee el hilo `fire-view`.
+  - `setPalette()` la escribe el EDT al usar el selector o la rejilla y `getImage()` la lee el hilo `fire-view`.
+- **`volatile` en `View.repintar`**
+  - Lo pone a `true` el EDT (paleta, color, ratón, modo pintar) y lo baja el hilo `fire-view` justo antes de dibujar, para no perder un aviso que llegue mientras dibuja.
 - **`volatile` en `Viewer.image`**
   - `setImage()` lo escribe el hilo `fire-view` y `paint()` lo lee el EDT.
 - **`DataTask` + `SwingUtilities.invokeLater`**
@@ -473,13 +544,14 @@ Punto de entrada. Define el tamaño (`width` = 320, `height` = 200), crea `Model
 `enum` con `EN_MARCHA`, `EN_PAUSA` y `PARADO`.
 
 #### `Config`
-`record Config(int chispas, int puntosFrios, int enfriamiento)`: los tres parámetros del fuego juntos. Tiene las constantes de los límites:
+`record Config(int chispas, int puntosFrios, int enfriamiento, int velocidad)`: los cuatro parámetros juntos. Tiene las constantes de los límites:
 
 | Constantes | Rango |
 |------------|-------|
 | `CHISPAS_MIN`, `CHISPAS_MAX` | 0–100 |
 | `PUNTO_FRIO_MIN`, `PUNTO_FRIO_MAX` | 0–100 |
 | `ENFRIAMIENTO_MIN`, `ENFRIAMIENTO_MAX` | 0–10 |
+| `VELOCIDAD_MIN`, `VELOCIDAD_MAX` | 1–100 (pasos por segundo) |
 
 Las usan los deslizadores del `ControlPanel` y la validación del `Presenter`, así los límites están escritos en un solo sitio.
 
@@ -495,16 +567,20 @@ Las usan los deslizadores del `ControlPanel` y la validación del `Presenter`, a
 | `void parar()` | Estado `PARADO`, temperaturas y pasos a 0. |
 | `Estado getEstado()` | Estado actual. |
 | `int getPasos()` | Pasos simulados desde el último Parar. |
-| `void aplicarConfig(Config)` | Cambia los parámetros del fuego. |
-| `Config getConfig()` | Parámetros actuales del fuego. |
+| `void aplicarConfig(Config)` | Cambia los parámetros del fuego y la velocidad. |
+| `Config getConfig()` | Parámetros actuales del fuego y velocidad. |
+| `int getWidth()` / `int getHeight()` | Tamaño de la matriz, sin copiarla. |
+| `void encender(int x, int y)` | Enciende las celdas alrededor de (x, y). |
 
 #### `Model` (implementa `IModel`, `Runnable`)
 - Recibe el ancho y el alto en el constructor, crea con ellos su `Fire` y empieza en estado `PARADO`.
 - `start()` lanza el hilo daemon `Model-Fire`.
-- `run()` es un bucle infinito: si el estado es `EN_MARCHA` llama a `update()` y suma un paso, y siempre duerme `frameMS = 33` ms. Termina si el hilo se interrumpe.
+- `run()` es un bucle infinito: dentro de `synchronized (fire)`, si el estado es `EN_MARCHA` llama a `update()` y suma un paso; después, fuera del bloque, duerme `1000 / velocidad` ms (33 ms con la velocidad inicial de 30). Termina si el hilo se interrumpe.
 - `update()` ejecuta chispas → puntos fríos → propagación, todo dentro de `synchronized (fire)`.
 - `getTemperatures()` copia la matriz fila a fila dentro de `synchronized (fire)`.
-- `aplicarConfig()` y `getConfig()` usan también `synchronized (fire)`.
+- `parar()` cambia el estado, apaga el fuego y pone los pasos a 0 dentro de `synchronized (fire)`.
+- `aplicarConfig()`, `getConfig()` y `encender()` usan también `synchronized (fire)`. `aplicarConfig()` guarda además la velocidad en su campo `volatile`.
+- `getWidth()` y `getHeight()` devuelven el tamaño de `fire`, que no cambia.
 
 #### `Fire`
 Guarda la matriz de temperaturas y los parámetros, e implementa el algoritmo.
@@ -518,7 +594,8 @@ Guarda la matriz de temperaturas y los parámetros, e implementa el algoritmo.
 | `coolPointsGeneration()` | Pone puntos fríos (0) en la última fila. |
 | `updateFlames()` | Propaga el calor hacia arriba (ver algoritmo). |
 | `restartTemperatures()` | Pone todas las temperaturas a 0. |
-| `setAtributos(Config)` | Cambia los tres parámetros. |
+| `setAtributos(Config)` | Cambia los tres parámetros del fuego (la velocidad la guarda `Model`). |
+| `encender(x, y)` | Pone a 255 las celdas de un cuadrado de 7 × 7 centrado en (x, y), sin salirse de la matriz. |
 | `getSparksPercentage()`, `getCoolPointsPercentage()`, `getCooling()` | Getters de los parámetros. |
 | `getTemperatures()`, `getWidth()`, `getHeight()` | Getters de la matriz. |
 
@@ -532,12 +609,14 @@ Guarda la matriz de temperaturas y los parámetros, e implementa el algoritmo.
 | `int[][] getTemperatures()` | Pasa las temperaturas del modelo a la vista. |
 | `void aplicarConfig(Config)` | Valida y aplica la configuración. |
 | `Estado getEstado()`, `int getPasos()`, `Config getConfig()` | Datos para el `DataPanel`. |
+| `int getWidth()`, `int getHeight()` | Tamaño del fuego, para dimensionar el canvas. |
+| `void encender(int x, int y)` | Pinta con el ratón en el modo pintar. |
 
 #### `Presenter` (implementa `IPresenter`)
 - `start()`: `view.setPresenter(this)` → `model.start()` → `view.start()`.
 - `pausar()`: si el modelo está `PARADO` no hace nada; si no, `model.pausar()`.
 - `aplicarConfig(config)`: llama a `validar(config)`. Si devuelve un mensaje, `view.mostrarError(mensaje)`; si devuelve `null`, `model.aplicarConfig(config)`.
-- `validar(Config)` (privado): comprueba cada valor contra las constantes de `Config` y devuelve el mensaje del primer error, o `null` si todo es correcto.
+- `validar(Config)` (privado): comprueba los cuatro valores contra las constantes de `Config` y devuelve el mensaje del primer error (por ejemplo, «La velocidad no puede ser menor que 1 o mayor que 100»), o `null` si todo es correcto.
 - El resto de métodos delegan en el modelo.
 
 ### Paquete `view`
@@ -549,7 +628,7 @@ Guarda la matriz de temperaturas y los parámetros, e implementa el algoritmo.
 | `void start()` | Muestra la ventana y arranca el refresco. |
 | `void mostrarError(String)` | Muestra un mensaje de error (`JOptionPane`). |
 
-#### `View` (implementa `IView`, `Runnable`, `ActionListener`, `ChangeListener`)
+#### `View` (extiende `MouseAdapter`; implementa `IView`, `Runnable`, `ActionListener`, `ChangeListener`)
 - Recibe la lista de paletas en el constructor, crea su `Render` con la primera, aplica su acento a los paneles y pasa la lista al `ControlPanel`.
 - Crea un `JFrame` ("Fire Animation", `EXIT_ON_CLOSE`) con un `GridBagLayout` de dos columnas:
 
@@ -560,30 +639,38 @@ Guarda la matriz de temperaturas y los parámetros, e implementa el algoritmo.
   | `Viewer` | 1 | 0 | 2 | En las dos direcciones, ocupa todo el alto |
 
 - El panel contenedor usa el color de fondo `Tema.FONDO`.
-- Constantes `INICIAR`, `PAUSAR`, `PARAR` y `PALETA` con los `actionCommand` de los botones y del selector.
-- `setPresenter()` guarda el presentador, se registra como listener de los botones, coloca los deslizadores con `presenter.getConfig()` y se registra como listener de los deslizadores.
-- `start()` usa las primeras temperaturas para dimensionar el canvas, muestra la ventana y lanza el hilo `fire-view`.
-- `run()`, en cada vuelta: pinta el fuego en el `Viewer`, cuenta los FPS, manda un `DataTask` con `invokeLater` y duerme `FRAME_MS = 16` ms.
-- `actionPerformed()` llama al presentador según el `actionCommand`; con `PALETA` cambia la paleta del `Render` y el acento de los paneles.
+- Usa los `actionCommand` de la clase `Acciones` (con `import static`).
+- Registra Esc (`PARAR`) y Espacio (`ALTERNAR`) en el `JRootPane` con `registerKeyboardAction`.
+- `setPresenter()` guarda el presentador, se registra como listener de los controles, coloca los deslizadores con `presenter.getConfig()`, se registra como listener de los deslizadores y escucha el ratón sobre el `Viewer`.
+- `start()` dimensiona el canvas con `presenter.getWidth()` y `getHeight()`, muestra la ventana y lanza el hilo `fire-view`.
+- `run()`, en cada vuelta: si los pasos han cambiado desde el último dibujo o `repintar` está activado, pinta el fuego en el `Viewer`; después cuenta los FPS, manda un `DataTask` con `invokeLater` y duerme `FRAME_MS = 16` ms. Así no se dibuja dos veces el mismo paso.
+- `actionPerformed()` llama al presentador según el `actionCommand`; con `PALETA` cambia la paleta del `Render` y el acento de los paneles, con `COLOR` llama a `aplicarColor()`, con `ALTERNAR` a `alternarMarcha()` y con `PINTAR` a `cambiarModo()`.
+- `aplicarColor(boton)` (privado) crea una paleta con el color del botón y la aplica como el selector.
+- `alternarMarcha()` (privado) pausa si está `EN_MARCHA` y, si no, inicia.
+- `cambiarModo()` (privado) para la simulación al marcar el modo pintar y la inicia al desmarcarlo.
+- `mousePressed()` y `mouseDragged()` llaman a `prender(e)` (privado), que en el modo pintar pasa la celda bajo el ratón a `presenter.encender()` y pide repintar.
 - `stateChanged()` llama a `presenter.aplicarConfig(controlPanel.getConfig())`.
 
 #### `ControlPanel` (extiende `JPanel`)
 - Borde con título "Panel de Control" y `GridBagLayout`. Un contador `fila` indica dónde va la siguiente fila.
 - `addBotones()` añade un subpanel con ▶ Iniciar, ⏸ Pausar y ⏹ Parar, que son de tipo `BotonRedondo`.
-- `addFila(texto, componente)` añade una fila con una etiqueta y un deslizador (`JSlider` con los límites de `Config`).
-- `setActionListener(listener)` pone el `actionCommand` a cada botón y registra el listener en los tres y en el selector.
+- `addFila(texto, componente)` añade una fila con una etiqueta y un componente. Hay cuatro deslizadores (`JSlider` con los límites de `Config`): chispas, puntos fríos, enfriamiento y velocidad.
+- Debajo del selector va la fila "Colores", con la rejilla de 16 `BotonRedondo` de 32 × 32, y la fila "Modo pintar", con un `JCheckBox`.
+- `setActionListener(listener)` pone el `actionCommand` de `Acciones` a cada control y registra el listener en los tres botones, el selector, los 16 colores y la casilla.
 - Recibe la lista de paletas en el constructor y rellena con ella un `JComboBox<Palette>` en la fila "Paleta".
 - `getPalette()` devuelve la paleta elegida.
 - `setAcento(color)` cambia el color del título, de los deslizadores y del selector.
-- `setChangeListener(listener)` registra el listener en los tres deslizadores.
+- `setChangeListener(listener)` registra el listener en los cuatro deslizadores.
+- `isModoPintar()` dice si la casilla está marcada.
+- El selector y la casilla tienen `setFocusable(false)`, como los botones, para que la barra espaciadora no los active.
 - `setConfig(config)` coloca los deslizadores en los valores del `Config`.
 - `getConfig()` devuelve un `Config` con los valores de los deslizadores.
 - `estilarBoton(boton)` y `estilarSlider(slider)` (privados) aplican los colores del tema a un botón y la `SliderRedondo` a un deslizador; `estilarCombo()` hace lo mismo con el selector.
-- Los deslizadores de chispas y puntos fríos tienen un ancho preferido de 300 píxeles para que sus números no queden juntos; el `GridBagLayout` estira el de enfriamiento al mismo ancho.
+- Los deslizadores de chispas y puntos fríos tienen un ancho preferido de 300 píxeles para que sus números no queden juntos; el `GridBagLayout` estira los de enfriamiento y velocidad al mismo ancho.
 
 #### `DataPanel` (extiende `JPanel`)
 - Borde con título "Panel de Datos". Igual que el `ControlPanel`, usa un contador `fila` y `addFila(texto, componente)`.
-- Cada fila tiene el nombre fijo a la izquierda y un `JLabel` con el valor a la derecha (`estadoLabel`, `pasosLabel`, `fpsLabel`, `chispasLabel`, `puntosFriosLabel`, `enfriamientoLabel`).
+- Cada fila tiene el nombre fijo a la izquierda y un `JLabel` con el valor a la derecha (`estadoLabel`, `pasosLabel`, `fpsLabel`, `chispasLabel`, `puntosFriosLabel`, `enfriamientoLabel`, `velocidadLabel`). Chispas y puntos fríos se muestran con `%`.
 - `actualizar(Estado, int pasos, int fps, Config)` cambia el texto de las etiquetas de valor. Solo se debe llamar desde el EDT.
 - Usa los colores de `Tema` (nombres en `TEXTO_SUAVE` y valores en `TEXTO`) y `setAcento(color)` cambia el color del título.
 - `nombreEstado(Estado)` (privado) traduce el estado a un texto legible: "En marcha", "En pausa" o "Parado".
@@ -594,14 +681,16 @@ Guarda la matriz de temperaturas y los parámetros, e implementa el algoritmo.
 
 #### `Viewer` (extiende `Canvas`)
 - `setImage(BufferedImage)` guarda la imagen (campo `volatile`) y llama a `repaint()`.
-- `paint(Graphics)` no hace nada si aún no hay imagen o el canvas mide 0. Si no, pinta con doble buffer: fondo `Tema.FONDO_FUEGO`, fuego escalado al tamaño del canvas y volcado del buffer a pantalla.
+- `paint(Graphics)` no hace nada si aún no hay imagen o el canvas mide 0. Si no, pinta con doble buffer: fondo `Tema.FONDO_FUEGO`, fuego escalado y volcado del buffer a pantalla. El buffer se reutiliza mientras el canvas no cambie de tamaño.
+- El fuego se escala **sin deformarlo**: `escala = max(anchoCanvas / anchoImagen, altoCanvas / altoImagen)`. Con `max` la imagen cubre todo el canvas y lo que sobra por un lado queda fuera, centrado (`margenIzq`, `margenSup`), así que no aparecen barras.
+- `celdaX(pixelX)` y `celdaY(pixelY)` hacen la cuenta al revés, `(pixel - margen) / escala`, para saber qué celda hay bajo el ratón.
 - `update(Graphics)` llama directamente a `paint()` para evitar el parpadeo.
 
 #### `Tema`
 Clase `final` con constructor privado: solo contiene las constantes `Color` de la interfaz (ver [El aspecto de la interfaz](#el-aspecto-de-la-interfaz)).
 
 #### `BotonRedondo` (extiende `JButton`)
-- El constructor recibe el texto y desactiva el relleno, el borde y el foco por defecto.
+- El constructor recibe el texto, desactiva el relleno, el borde y el recuadro de foco por defecto, y lo hace no enfocable.
 - `paintComponent(Graphics)` dibuja el fondo redondeado y después el texto.
 
 #### `SliderRedondo` (extiende `BasicSliderUI`)
@@ -613,15 +702,19 @@ Clase `final` con constructor privado: solo contiene las constantes `Color` de l
 
 #### `Render`
 - Recibe la primera `Palette` en el constructor; `setPalette()` la cambia en marcha.
-- `getImage(int[][] temperatures)` crea una `BufferedImage` `TYPE_INT_ARGB` nueva del tamaño de la matriz y pone cada píxel a `palette.color(temperatura)`.
+- `getImage(int[][] temperatures)` rellena una `BufferedImage` `TYPE_INT_ARGB` del ancho de la matriz y 3 filas menos de alto (sin la base) con `palette.color(temperatura)`. La imagen solo se crea la primera vez o si cambia el tamaño.
 
 #### `Palette`
 - `Palette(List<ColorTargetDTO> targets, Color acento, String nombre)` construye la tabla de 256 colores interpolando entre los puntos de control.
 - `int color(int temperatura)` devuelve el color ARGB empaquetado en un `int`.
 - `static Palette createPaletteClasica()`, `createPaletteAzul()` y `createPaletteVerde()` crean las tres paletas.
+- `static Palette crear(bajo, medio, alto, acento, nombre)` crea una paleta con esos colores en las temperaturas 20, 80 y 255. La usa la rejilla de colores.
 - `getAcento()` devuelve el color de interfaz de la paleta.
 - `toString()` devuelve el nombre, que es lo que muestra el selector.
 - `mix(v1, v2, ratio)` hace la interpolación lineal de un canal.
+
+#### `Acciones`
+Clase `final` con constructor privado y las constantes de los `actionCommand`: `INICIAR`, `PAUSAR`, `PARAR`, `PALETA`, `ALTERNAR`, `COLOR` y `PINTAR`. Las usan `ControlPanel`, al etiquetar los controles, y `View`, en el `switch` y en los atajos de teclado.
 
 #### `ColorTargetDTO`
 Objeto inmutable con `temperatura`, `alpha`, `red`, `green` y `blue`. Representa un punto de control de la paleta.
@@ -637,13 +730,15 @@ Se cambian desde la ventana, moviendo los deslizadores (la paleta, con su select
 | Chispas | `sparksPercentage` | 40 % | 0–100 | Fuego más intenso y denso. |
 | Puntos fríos | `coolPointsPercentage` | 30 % | 0–100 | Base más irregular y fuego más débil. |
 | Enfriamiento | `cooling` | 1 | 0–10 | Llamas más bajas (se enfrían antes). |
+| Velocidad | `velocidad` (en `Model`) | 30 | 1–100 | Más pasos por segundo: el fuego se mueve más deprisa. |
 
 Fijos en el código:
 
 | Parámetro | Clase | Valor | Efecto al aumentarlo |
 |-----------|-------|-------|----------------------|
 | `width`, `height` | `Main` | 320 × 200 | Más resolución (y más coste de CPU). |
-| `frameMS` | `Model` | 33 ms | Simulación más lenta. |
 | `FRAME_MS` | `View` | 16 ms | Menos refrescos por segundo (menos FPS). |
-| Puntos de control | `Palette.createPalette...()` | transparente → dos colores → blanco | Cambia los colores del fuego. |
+| Puntos de control | `Palette.createPalette...()` y `Palette.crear()` | transparente → dos colores → blanco | Cambia los colores del fuego. |
+| Radio del pincel | `Fire.encender()` | 3 (cuadrado de 7 × 7) | Pinta más grueso. |
+| Filas ocultas | `Render.getImage()` | 3 | Recorta más base. |
 | Colores | `Tema` | tema oscuro con acento naranja | Cambia el aspecto de la interfaz. |
