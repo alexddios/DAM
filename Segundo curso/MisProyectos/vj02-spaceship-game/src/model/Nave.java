@@ -38,6 +38,11 @@ public class Nave extends DinamicObject{
     public void empujar(double empuje){
         this.empuje = empuje;
     }
+    /** true mientras el jugador tiene el motor encendido (empuje mayor que 0). La vista lo usa para pintar el fuego de la cola. */
+    public boolean motorEncendido() {
+        return empuje > 0;
+    }
+
     /** Empuje actual del motor, que lee integrar() en cada paso. */
     @Override
     protected double getEmpuje() { return empuje; }

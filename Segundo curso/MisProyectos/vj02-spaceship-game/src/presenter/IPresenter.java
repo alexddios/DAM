@@ -23,6 +23,9 @@ public interface IPresenter {
     /** Tecla ↑: enciende el motor; el objeto acelera hacia donde mira hasta que se llame a apagarMotor. */
     void encenderMotor();
 
+    /** true mientras el motor está encendido. La vista lo pide en cada repintado para pintar el fuego de la cola. */
+    boolean motorEncendido();
+
     /** Soltar ↑: apaga el motor; el objeto no frena, sigue con la velocidad que llevaba (inercia). */
     void apagarMotor();
 

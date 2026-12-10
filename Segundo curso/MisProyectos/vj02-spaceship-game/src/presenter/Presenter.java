@@ -90,6 +90,12 @@ public class Presenter implements IPresenter{
         model.getNave().empujar(0);
     }
 
+    /** Si la nave del jugador lleva el motor encendido. */
+    @Override
+    public boolean motorEncendido() {
+        return model.getNave().motorEncendido();
+    }
+
     /** Un DTO por cada meteorito, con su imagen y posición actuales. */
     @Override
     public List<DinamicObjectDTO> getMeteoritos() {

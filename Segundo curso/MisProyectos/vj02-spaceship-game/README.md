@@ -9,7 +9,7 @@ Práctica de *Introducción a los videojuegos* (2º DAM). **No está terminado**
 | Tecla | Acción |
 |---|---|
 | ← / A, → / D | Girar |
-| ↑ / W | Motor (al soltar, la nave sigue por inercia) |
+| ↑ / W | Motor: sale fuego por la cola (al soltar, la nave sigue por inercia) |
 | Espacio | Disparar (máximo 4 por segundo) |
 
 ## Ejecutarlo

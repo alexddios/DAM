@@ -21,7 +21,7 @@ import java.util.Map;
  * Tiene su propio hilo, que cada FRAME_MS pide al Presenter qué hay y dónde está,
  * saca la imagen de cada una y le pasa al lienzo la lista de Sprite.
  * También escucha el teclado (KeyListener) y avisa al Presenter:
- * ← o A giran a la izquierda, → o D a la derecha, ↑ o W encienden el motor y Espacio dispara.
+ * ← o A giran a la izquierda, → o D a la derecha, ↑ o W encienden el motor (sale fuego por la cola) y Espacio dispara.
  */
 public class View implements IView,Runnable, KeyListener {
     private IPresenter presenter;
@@ -30,6 +30,10 @@ public class View implements IView,Runnable, KeyListener {
     private Map<String, SpriteSheet> hojas;              // id → hoja ya cargada y recortada
 
     private final int FRAME_MS = 16;             // ~60 repintados por segundo (1000 / 60)
+    // Fuego de la cola mientras el motor está encendido
+    private final Llama llama = new Llama();
+    private static final int VUELTAS_POR_FRAME_LLAMA = 3;     // la llama cambia de frame cada 3 vueltas del hilo (~50 ms)
+    private static final double SEPARACION_LLAMA = 0.7;       // del centro de la nave al centro de la llama, en tamaños de nave
 
     // Qué flechas de giro están pulsadas ahora mismo. Hacen falta para saber qué hacer al soltar una:
     // si la contraria sigue pulsada hay que girar hacia ella, y si no, dejar de girar.
@@ -85,6 +89,7 @@ public class View implements IView,Runnable, KeyListener {
      */
     @Override
     public void run() {
+        int vueltaLlama = 0;   // cuenta las vueltas para saber qué frame de la llama toca
         while (true) {
             List<Sprite> sprites = new ArrayList<>();
             for (DinamicObjectDTO dto : presenter.getTorpedos()){
@@ -94,7 +99,13 @@ public class View implements IView,Runnable, KeyListener {
                 sprites.add(crearSprite(dto));
             }
 
-            sprites.add(crearSprite(presenter.getNave()));
+            DinamicObjectDTO nave = presenter.getNave();
+            // La llama va antes que la nave para que la nave tape su base
+            if (presenter.motorEncendido()) {
+                sprites.add(crearLlama(nave, vueltaLlama / VUELTAS_POR_FRAME_LLAMA));
+            }
+            sprites.add(crearSprite(nave));
+            vueltaLlama = (vueltaLlama + 1) % (llama.getNumFrames() * VUELTAS_POR_FRAME_LLAMA);
             viewer.setSprites(sprites);
             try {
                 Thread.sleep(FRAME_MS);
@@ -102,6 +113,21 @@ public class View implements IView,Runnable, KeyListener {
                 return;
             }
         }
+    }
+
+    /**
+     * Sprite del fuego del motor: un cuadrado del tamaño de la nave, detrás de ella (en sentido contrario
+     * al que mira) y girado con el mismo ángulo, así sale siempre por la cola.
+     */
+    private Sprite crearLlama(DinamicObjectDTO nave, int frame) {
+        int lado = nave.size();
+        double rad = Math.toRadians(nave.angle());
+        double centroNaveX = nave.x() + nave.size() / 2.0;
+        double centroNaveY = nave.y() + nave.size() / 2.0;
+        double distancia = nave.size() * SEPARACION_LLAMA;
+        double centroLlamaX = centroNaveX - distancia * Math.cos(rad);
+        double centroLlamaY = centroNaveY - distancia * Math.sin(rad);
+        return new Sprite(llama.getFrame(frame), (int) (centroLlamaX - lado / 2.0), (int) (centroLlamaY - lado / 2.0), nave.angle(), lado);
     }
 
     /** Busca la imagen del objeto y junta todo lo que hace falta para pintarlo. */

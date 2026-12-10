@@ -37,6 +37,7 @@ Cada objeto del juego tiene **su propio hilo** y se mueve con física **MRUA**: 
 | Constantes de la nave en una clase aparte (`Constantes`) | Final de partida y reinicio |
 | Torpedos con vida limitada y cadencia mínima entre disparos | Sonido y más tipos de enemigos |
 | Clase abstracta `DinamicObject` con `Nave`, `Torpedo` y `Meteorito` | Usar la imagen del planeta (ya está en el catálogo) |
+| Fuego en la cola de la nave mientras acelera | |
 
 **En curso:** decidir qué hace un torpedo al llegar al borde. Ahora da la vuelta como todo lo demás, porque el salto al lado contrario está en `integrar()`, que es de la clase base. La idea es añadir un método gancho en `DinamicObject`, con el mismo patrón que `getEmpuje()`, `getGiro()` y `haExpirado()`, para que `Torpedo` pueda desaparecer en lugar de dar la vuelta.
 
@@ -80,7 +81,7 @@ Se abre una ventana **maximizada** titulada **"Videojuego"**. Al cerrarla termin
 |-------|----------|
 | **←** o **A** | Gira la nave a la izquierda mientras se mantiene pulsada (180 °/s). |
 | **→** o **D** | Gira la nave a la derecha mientras se mantiene pulsada. |
-| **↑** o **W** | Enciende el motor: la nave acelera hacia donde mira (200 px/s²). Al soltar, el motor se apaga pero la nave **no frena**: sigue con la velocidad que llevaba. |
+| **↑** o **W** | Enciende el motor: la nave acelera hacia donde mira (200 px/s²). Mientras está encendido sale fuego por la cola. Al soltar, el motor se apaga pero la nave **no frena**: sigue con la velocidad que llevaba. |
 | **Espacio** | Dispara un torpedo hacia donde mira la nave. Como máximo 4 por segundo. Si se mantiene pulsada, la repetición de teclas del sistema dispara en ráfaga. |
 
 Si se pulsan las dos flechas de giro a la vez, manda la última. Al soltarla, la nave vuelve a girar hacia la que sigue pulsada (ver [El teclado](#el-teclado)).
@@ -119,6 +120,7 @@ vj02-spaceship-game/
         ├── View.java           Ventana, hilo de repintado y teclado (KeyListener)
         ├── SpriteSheet.java    Carga un PNG y lo recorta (igual que en Animaciones)
         ├── Sprite.java         record: imagen ya cargada + dónde y cómo pintarla
+        ├── Llama.java          Fuego del motor: frames dibujados al arrancar, sin archivo
         └── ViewPanel.java      Canvas con doble buffer: pinta cada Sprite girado
 ```
 
@@ -471,6 +473,7 @@ Solo tiene constructor: usa los valores por defecto de la base.
 | `List<DinamicObjectDTO> getMeteoritos()`, `getTorpedos()` | Lo mismo para cada meteorito y cada torpedo. |
 | `girarIzquierda()`, `girarDerecha()`, `dejarGirar()` | Órdenes de giro (←, →, al soltar). |
 | `encenderMotor()`, `apagarMotor()` | Órdenes del motor (↑ pulsada y soltada). |
+| `boolean motorEncendido()` | Si el motor está encendido; la vista lo pide en cada repintado para pintar el fuego de la cola. |
 | `void disparar()` | Tecla Espacio. |
 
 #### `Presenter` (implementa `IPresenter`)
@@ -478,6 +481,16 @@ Solo tiene constructor: usa los valores por defecto de la base.
 - `start()`: `view.setPresenter(this)` → `crearNave(...)` → tres `crearMeteorito(...)` → `view.start()` → `play()`.
 - `play()` (privado): arranca la nave y los meteoritos.
 - Las órdenes de giro y motor llaman a `girar()` y `empujar()` de la nave con los valores de `Constantes`.
+- `motorEncendido()` pregunta a la nave (`Nave.motorEncendido()`, que es `empuje > 0`).
+
+### Fuego de la cola
+
+El modelo solo sabe si el motor está encendido; cómo se ve es cosa de la vista. `Llama` dibuja al arrancar 6 frames de 64 × 64 con `Graphics2D` (tres gotas tumbadas: naranja, amarilla y casi blanca) con la base en el borde derecho, y cada frame tiene la llama de un largo distinto. En cada vuelta de su hilo, si `presenter.motorEncendido()` es `true`, `View` añade un `Sprite` con la llama **antes** que el de la nave, para que la nave tape su base:
+
+- tamaño: el de la nave;
+- centro: a 0,7 tamaños de nave por detrás del centro de la nave, en sentido contrario al ángulo (`centro − 0,7 · size · (cos, sin)`);
+- ángulo: el de la nave, así `ViewPanel` la gira con ella y sale siempre por la cola;
+- frame: cambia cada 3 vueltas del hilo (unos 50 ms), y al alternar largos parece que tiembla.
 - `disparar()`: ver [Los disparos](#los-disparos).
 - `getNave()`, `getMeteoritos()` y `getTorpedos()` convierten los objetos del modelo en `DinamicObjectDTO` (la posición se pasa a `int`).
 
