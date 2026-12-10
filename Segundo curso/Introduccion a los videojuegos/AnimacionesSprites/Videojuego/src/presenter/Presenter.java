@@ -15,7 +15,9 @@ import java.util.List;
 public class Presenter implements IPresenter{
     private final IModel model;
     private final IView view;
-
+    // Hora (System.nanoTime) del último disparo. Empieza "hace 10 segundos" para que el primer disparo salga siempre.
+    // Solo la usa el hilo del teclado, así que no necesita volatile.
+    private long ultimoDisparo = System.nanoTime() - 1_000_000_000L * 10;
     /** Recibe modelo y vista ya creados (los crea Main): no los crea él. */
     public Presenter(IModel model, IView view) {
         this.model = model;
@@ -99,9 +101,15 @@ public class Presenter implements IPresenter{
         return dtos;
     }
 
-    /** Crea un torpedo por delante de la nave: sale hacia donde apunta, con la velocidad de la nave más la de disparo. */
+    /** Crea un torpedo por delante de la nave: sale hacia donde apunta, con la velocidad de la nave más la de disparo. No dispara si no ha pasado CADENCIA_DISPARO desde el anterior. */
     @Override
     public void disparar() {
+        // Cadencia: si no ha pasado el tiempo mínimo desde el último disparo, no se dispara
+        long ahora = System.nanoTime();
+        if ((ahora - ultimoDisparo) / 1_000_000_000.0 < Constantes.CADENCIA_DISPARO) {
+            return;
+        }
+        ultimoDisparo = ahora;
         DinamicObject nave = model.getDinamicObject();
         double angulo = nave.getAngle();
         double rad = Math.toRadians(angulo);
