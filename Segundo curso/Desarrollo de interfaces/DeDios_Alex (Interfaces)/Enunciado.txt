@@ -1,0 +1,19 @@
+Use AI agents to take user stories from text to low-fidelity wireframes, and from wireframes to React or React Native components. What is graded is the workflow: how you organise the work, how you improve your prompts with feedback, and which design decisions you make.
+
+
+Work in groups of 2 or 3. Each member uses one toolchain (A: Claude Code + Claude Design, or B: OpenCode + FigCraft), and every group uses both. Each student delivers their own work.
+
+
+Attached files:
+Assignment_AIWorkflow.pdf: the statement. Read it first.
+Addendum_A.pdf (Claude Code + Claude Design) and Addendum_B.pdf (OpenCode + FigCraft): setup on Linux. Set up your toolchain before the first session.
+Surname_Name.zip: the starter kit.
+Report_Template.odt: the template for your report.
+Before you start step 2 of Part 2, tell me the title of your story.
+
+
+Delivery
+
+One ZIP per student, Surname_Name.zip, with your completed starter kit folder and Surname_Name_Report.pdf in its root. Do not include node_modules/, build output or .git.
+
+Check your work against the rubric before you submit.

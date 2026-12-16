@@ -1,0 +1,13 @@
+Lee stories/01-club-owner-first-login/1-story.md (es la fuente de verdad) y revisa las pantallas de stories/01-club-owner-first-login/2-wireframes/iterations/v3/. Usa FigCraft para generar la versión v4 aplicando solo los cambios de abajo. No toques nada fuera de 2-wireframes/, no uses DESIGN.md y no modifiques las carpetas de versiones anteriores.
+
+Plataforma: móvil 390x844, baja fidelidad. Blanco, negro y grises, salvo el rojo de los errores y el verde del tick de S6. Textos de pantalla en inglés, tal cual la historia; datos inventados (emails en example.com). Mantén los IDs de pantalla (S1-S6, E1-E12, E1b, E2b, E3b). Todo lo que no se menciona aquí se queda igual que en v3.
+
+Cambios:
+1. S2: el círculo cerrado no parece un indicador de carga. Cámbialo por un spinner: un anillo gris claro con un arco negro encima que cubra aproximadamente un cuarto de la circunferencia, con los extremos redondeados, para que se entienda que está girando. Mismo tamaño y posición, con el texto "Checking your link…" debajo.
+2. E8: "Club contact email" debe aparecer relleno con alex@example.com, como en S5 (viene prerrellenado y en E8 no tiene error).
+3. E12: el campo Logo debe mostrar "logo.png" en lugar de "Choose file", porque los datos se conservan al fallar el guardado.
+4. E9 y E10: usa exactamente las mismas posiciones y separaciones entre campos que S5 y E11. El hueco entre un campo (o su error) y la etiqueta siguiente es de 16 px en todos; solo se desplaza hacia abajo lo que ocupe el mensaje de error.
+5. Botones iguales en S3, S4, S5 y E4-E12: 44 px de alto y mismo ancho. El botón principal ("Continue", "Finish setup" o "Try again") ocupa de y=788 a y=832. Donde hay "Back", va encima, de y=736 a y=780. En E4 y E5, la nota entre corchetes pasa encima del botón "Continue".
+6. Quita la leyenda "[(required) = mandatory field]" de todas las pantallas. La etiqueta "(required)" de cada campo se mantiene.
+
+Entrega: exporta un PNG por pantalla (las 21) en 2-wireframes/iterations/v4/ con los mismos nombres que en v3, y guarda el documento como 2-wireframes/iterations/v4/storyboard-v4.figcraft. Revisa cada PNG comparándolo con el de v3 para confirmar que no se ha perdido ningún dato, que nada se corta ni se solapa y que solo ha cambiado lo pedido. Al final lista qué cambiaste en cada pantalla.

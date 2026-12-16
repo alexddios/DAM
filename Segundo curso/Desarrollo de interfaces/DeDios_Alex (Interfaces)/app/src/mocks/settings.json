@@ -1,0 +1,13 @@
+{
+  "openedLink": "valid",
+  "saveClubFails": false,
+  "logoProblem": "none",
+  "startAt": "resume",
+  "linkCheckDelayMs": 1200,
+  "saveDelayMs": 1200,
+  "loadUsersFailsOnce": false,
+  "saveUserFailsOnce": false,
+  "deleteUserFailsOnce": false,
+  "usersDelayMs": 800,
+  "resetUsers": true
+}

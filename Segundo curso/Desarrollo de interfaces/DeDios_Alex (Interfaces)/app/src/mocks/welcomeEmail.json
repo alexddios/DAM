@@ -1,0 +1,11 @@
+{
+  "sender": "Club Manager",
+  "senderInitials": "CM",
+  "subject": "Welcome to Club Manager",
+  "receivedTime": "9:41 AM",
+  "paragraphs": [
+    "Use the one-time link below to set up your club and start using Club Manager."
+  ],
+  "validityNote": "This link is valid for 24 hours and can be used only once.",
+  "ctaLabel": "Log in to Club Manager"
+}
