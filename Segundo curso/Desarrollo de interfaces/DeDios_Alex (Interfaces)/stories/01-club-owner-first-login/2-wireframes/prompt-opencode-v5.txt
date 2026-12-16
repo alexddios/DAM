@@ -1,0 +1,19 @@
+Lee stories/01-club-owner-first-login/1-story.md (es la fuente de verdad) y abre stories/01-club-owner-first-login/2-wireframes/iterations/v4/storyboard-v4.figcraft. Usa FigCraft para crear la versión v5: convierte las 21 pantallas en un storyboard con flechas y anotaciones. No cambies el contenido de ninguna pantalla. No toques nada fuera de 2-wireframes/, no uses DESIGN.md y no modifiques las versiones anteriores: trabaja sobre una copia guardada como iterations/v5/storyboard-v5.figcraft. Puedes mirar iterations/v1/storyboard-01-club-owner-first-login.figcraft como referencia de disposición.
+
+Disposición:
+- Fila superior: camino principal en orden, S1, S2, S3, S4, S5, S6, de izquierda a derecha, con al menos 200 px entre pantallas.
+- Debajo: cada error en la columna de la pantalla donde ocurre, uno bajo otro. S2: E1, E2, E3. S3: E4, E5. S4: E6, E7. S5: E8, E9, E10, E11, E12.
+- E1b, E2b y E3b van justo al lado de E1, E2 y E3. Deja el ancho necesario entre las columnas para que nada se solape.
+- Un título corto sobre la fila principal y sobre cada columna de errores.
+
+Flechas (salen del control que se pulsa y terminan en la pantalla de destino):
+- Camino principal, en negro: S1 "Log in to Club Manager" → S2; S2 (spinner, es automático) → S3; S3 "Continue" → S4; S4 "Continue" → S5; S5 "Finish setup" → S6.
+- Volver atrás, en negro: S4 "Back" → S3; S5 "Back" → S4.
+- Errores, en rojo: S2 (spinner) → E1, E2 y E3; S3 campo "Password" → E4; S3 campo "Repeat password" → E5; S4 "Continue" → E6 y E7; S5 "Finish setup" → E8, E9, E10 y E12; S5 campo "Logo" → E11.
+- Salidas de los errores, en negro: "Send me a new link" de E1, E2 y E3 → E1b, E2b y E3b; E12 "Try again" → S6.
+
+Anotaciones: una frase corta en inglés junto a cada flecha que diga cuándo ocurre, según la historia (por ejemplo "Link older than 24 hours"). Junto a "contact support" en E3, una nota entre corchetes: [opens contact support, not designed in this story]. Junto al camino principal, una nota: [onboarding cannot be skipped: until S5 is finished, any page returns to the current step].
+
+Las flechas no deben cruzar por encima de ninguna pantalla ni tapar textos: llévalas por los huecos entre columnas. Los textos de flechas y títulos deben ser lo bastante grandes para leerse viendo el storyboard entero (al menos 24 px).
+
+Entrega: guarda el documento como iterations/v5/storyboard-v5.figcraft y exporta el storyboard completo como una sola imagen en iterations/v5.png. Revisa la imagen y comprueba que están las 21 pantallas, que cada flecha sale de su control y llega a su destino, y que nada se solapa.

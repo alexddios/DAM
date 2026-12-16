@@ -1,0 +1,21 @@
+Lee stories/01-club-owner-first-login/1-story.md (es la fuente de verdad) y revisa las pantallas de stories/01-club-owner-first-login/2-wireframes/iterations/v1/. Usa FigCraft para generar la versión v2 aplicando los cambios de abajo. No toques nada fuera de 2-wireframes/ y no uses DESIGN.md.
+
+Plataforma: móvil 390x844, baja fidelidad. Todo en blanco, negro y grises, con dos únicas excepciones: el rojo de los mensajes de error y el verde del tick de S6 (ver abajo). Textos de pantalla en inglés, tal cual la historia; datos inventados (emails en example.com). Mantén los IDs de la historia (S1-S6, E1-E12) en el nombre de cada pantalla. Mantén igual todo lo que no se menciona aquí, incluido el campo "Repeat password" y la etiqueta "(required)" de los campos.
+
+Cambios generales:
+1. Más separación entre los campos de texto en todos los formularios. El mensaje de error va justo debajo de su campo y con aire antes de la etiqueta del campo siguiente (en E4, E5, E8, E9 y E10 hoy está pegado).
+2. Los mensajes de error ("This field is required", "Enter a valid postal code", "Enter a valid phone number", "Enter a valid email address", "Passwords do not match", "The logo must be an image smaller than 2 MB", etc.) se escriben en rojo. El texto sigue siendo lo principal: no dependas solo del color.
+3. En S5 y sus variantes, separa el título "Your club" de la barra de progreso y del primer campo, igual que en S3 y S4.
+4. Las anotaciones de diseño (por ejemplo "disabled until the password is valid") se ven como notas: gris claro, cursiva y entre corchetes, para no confundirlas con el texto de la app.
+
+Cambios por pantalla:
+- S3, E4, E5: añade a los campos "Password" y "Repeat password" un icono de ojo a la derecha para mostrar u ocultar la contraseña.
+- S6: cambia el círculo con "OK" por un tick verde.
+- S2: deja solo el spinner y el texto "Checking your link…". Quita la cabecera repetida y "Please wait".
+- E1 y E2: deja un solo botón "Send me a new link" (hoy aparece dos veces). La confirmación "We have sent a new link to m****@example.com" va en una variante aparte (E1b y E2b) donde ya no está el botón.
+- E3: mantén el campo de email, el botón "Send me a new link" y el enlace "contact support". Añade la variante E3b con la misma confirmación enmascarada.
+- E5: muestra también el recuadro "Password rules", como en S3 y E4.
+- E12: rehazlo. Debe ser la pantalla S5 completa con todos los campos rellenos (Club name, City, Address, Postal code, Club contact email, Logo), el banner "We could not save your club. Your data is safe." arriba, y los botones "Back" y "Try again" (este último en lugar de "Finish setup"). Sin campos de S3 ni S4.
+- S5 y E8-E11: cambia el icono "X" del campo Logo por un icono de subir archivo (flecha hacia arriba) junto a "Choose file".
+
+Entrega: exporta un PNG por pantalla en 2-wireframes/iterations/v2/ con el nombre "ID - texto.png" como en v1, y al final lista qué cambiaste en cada pantalla.

@@ -1,0 +1,14 @@
+Lee stories/01-club-owner-first-login/1-story.md (es la fuente de verdad) y revisa las pantallas de stories/01-club-owner-first-login/2-wireframes/iterations/v2/. Usa FigCraft para generar la versión v3 aplicando solo los cambios de abajo. No toques nada fuera de 2-wireframes/, no uses DESIGN.md y no modifiques las carpetas de versiones anteriores.
+
+Plataforma: móvil 390x844, baja fidelidad. Blanco, negro y grises, salvo el rojo de los errores y el verde del tick de S6. Textos de pantalla en inglés, tal cual la historia; datos inventados (emails en example.com). Mantén los IDs de pantalla (S1-S6, E1-E12, E1b, E2b, E3b). Todo lo que no se menciona aquí se queda igual que en v2.
+
+Cambios:
+1. Botón "Back" en E6, E7, E8, E9, E10 y E11, como en S4 y S5: "Back" encima y el botón principal ("Continue" o "Finish setup") debajo, al final de la pantalla y en la misma posición en todas.
+2. En E6-E11 el botón principal se muestra activo (negro, como en S4 y S5), porque al pulsarlo aparecen los errores. Quita la nota que había debajo explicando por qué estaba desactivado. E4 y E5 mantienen "Continue" desactivado y su nota.
+3. Separación uniforme: el error va 4 px debajo de su campo. El hueco hasta la etiqueta siguiente se mide desde el error si lo hay, o desde el campo si no, y es siempre el mismo:
+   - S4, E6 y E7: 28 px.
+   - S5 y E8-E12: 16 px.
+4. En S5 y E8-E12 todo debe caber en 844 px sin solaparse: campos de 48 px de alto, botones de 44 px con 8 px entre ellos, y al menos 16 px entre el último campo (o su error) y "Back". En E8 hay cuatro errores a la vez: compruébalo especialmente. En E12 deja también 16 px entre la barra de progreso, el banner y la primera etiqueta; el banner puede ser más bajo.
+5. Barra de estado: todas las pantallas E (incluidas E1b, E2b y E3b) muestran la misma que las pantallas S (hora, cobertura y batería).
+
+Entrega: exporta un PNG por pantalla (las 21) en 2-wireframes/iterations/v3/ con los mismos nombres que en v2. Revisa cada PNG para confirmar que nada se corta ni se solapa y al final lista qué cambiaste en cada pantalla.

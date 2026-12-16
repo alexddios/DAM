@@ -1,0 +1,7 @@
+1. Textos que hay encima de las flechas un poco mas pegados a las flechas
+2. El repetir contraseña sobra
+3. Añadirle un ojo a la contraseña para verla
+4. Un asterisco rojo en vez de (required)
+5. Los mensajes de error como "Enter a valid postal code en rojo
+6. Un poco mas de separación entre los campos de texto
+7. Un tick verde en vez del circulo con un OK

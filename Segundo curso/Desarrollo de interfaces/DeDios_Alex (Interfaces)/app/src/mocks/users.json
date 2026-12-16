@@ -1,0 +1,8 @@
+[
+  { "id": "u1", "firstName": "Alex", "lastName": "Example", "email": "alex@example.com", "phone": "", "role": "admin" },
+  { "id": "u2", "firstName": "Maria", "lastName": "Lopez", "email": "maria@example.com", "phone": "", "role": "coach" },
+  { "id": "u3", "firstName": "Dani", "lastName": "Ruiz", "email": "dani@example.com", "phone": "600 000 000", "role": "athlete" },
+  { "id": "u4", "firstName": "Lucia", "lastName": "Gomez", "email": "lucia@example.com", "phone": "", "role": "athlete" },
+  { "id": "u5", "firstName": "Pablo", "lastName": "Martin", "email": "pablo@example.com", "phone": "", "role": "staff" },
+  { "id": "u6", "firstName": "Sara", "lastName": "Diaz", "email": "sara@example.com", "phone": "", "role": "coach" }
+]

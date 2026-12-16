@@ -1,0 +1,20 @@
+{
+  "valid": {
+    "token": "link-valid-001",
+    "ownerEmail": "alex@example.com",
+    "status": "valid",
+    "expiresAt": "2026-12-07T10:00:00.000Z"
+  },
+  "expired": {
+    "token": "link-expired-001",
+    "ownerEmail": "alex@example.com",
+    "status": "expired",
+    "expiresAt": "2026-12-05T10:00:00.000Z"
+  },
+  "used": {
+    "token": "link-used-001",
+    "ownerEmail": "alex@example.com",
+    "status": "used",
+    "expiresAt": "2026-12-07T10:00:00.000Z"
+  }
+}
